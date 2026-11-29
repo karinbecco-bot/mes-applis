@@ -82,6 +82,7 @@ fromage_tr:['Fromage en tranches','p',3],mozza:['Mozzarella','g',3],oeuf:['Œufs
 spaghetti:['Spaghetti','g',4],pates:['Pâtes (penne, macaroni)','g',4],lasagne:['Feuilles de lasagne','g',4],riz:['Riz','g',4],
 couscous:['Semoule (couscous)','g',4],farine:['Farine','g',5],chapelure:['Chapelure','g',5],bouillon:['Cubes de bouillon','p',5],
 huile:['Huile (olive / tournesol)','ml',5],lait_coco:['Lait de coco','ml',5],moutarde:['Moutarde','g',5],
+gnocchi:['Gnocchis','g',4],cuisses:['Cuisses de poulet','p',1],merguez:['Merguez','p',1],thon:['Thon en boîte (égoutté)','g',5],pate_feuil:['Pâte feuilletée (rouleau)','p',6],vol:['Bouchées à la reine (vol-au-vent)','p',6],
 pain_mie:['Pain de mie (tranches)','p',6],tortilla:['Tortillas','p',6],pain_burger:['Pains à burger','p',6],petit_pain:['Pains à hot-dog','p',6]
 };
 const VEG_DEF='Sers des crudités à côté (carottes, concombre, tomates) : ils piochent, mais ils en mangent.';
@@ -192,6 +193,98 @@ R('poelee','Poêlée pommes de terre-lardons et œufs au plat',40,3,'pommes de t
 R('escalopes','Escalopes de dinde panées, purée et carottes',40,2,'pommes de terre','dinde',[],[['dinde',600],['chapelure',100],['oeuf',2],['farine',40],['pdt',900],['lait',100],['beurre',30],['carotte',400]],
  ['Cuis les pommes de terre, écrase avec lait et beurre. Cuis les carottes en rondelles.','Panure : farine, œuf, chapelure. Fais dorer les escalopes 4 min par face.','Sers avec purée et carottes.'],
  'Carottes sautées au beurre.')
+,
+R('gnocchi_gratin','Gnocchis gratinés jambon-courgette',35,2,'gnocchis','jambon',['onepot','four'],[['gnocchi',800],['jambon',150],['courgette',200],['creme',200],['fromage',100]],
+ ['Fais revenir la courgette râpée 5 min.','Mélange gnocchis crus, courgette, jambon en dés et crème dans un plat. Sel, poivre.','Couvre de fromage. Four 200 °C pendant 25 min.'],
+ 'Courgette râpée cachée dans la crème.'),
+R('gratin_choufleur','Gratin de chou-fleur au jambon',45,2,'pommes de terre','jambon',['four'],[['chou_fleur',900],['jambon',200],['pdt',600],['lait',500],['beurre',50],['farine',50],['fromage',120]],
+ ['Cuis chou-fleur en bouquets et pommes de terre en dés 15 min.','Béchamel : beurre + farine + lait. Sel, muscade.','Mélange tout avec le jambon, nappe de béchamel et de fromage. Four 200 °C pendant 20 min.'],
+ 'Chou-fleur noyé dans la béchamel au fromage.'),
+R('pates_jambon_courgette','Pâtes jambon-courgettes à la crème',25,3,'pâtes','jambon',[],[['pates',360],['jambon',200],['creme',200],['courgette',250],['fromage',60]],
+ ['Cuis les pâtes. Fais revenir la courgette en petits dés 8 min.','Ajoute le jambon en lanières et la crème, 3 min.','Mélange aux pâtes avec le fromage.'],
+ 'Courgette en tout petits dés dans la crème.'),
+R('cuisses_four','Cuisses de poulet rôties, pommes de terre et carottes',45,2,'pommes de terre','poulet',['onepot','four'],[['cuisses',4],['pdt',1000],['carotte',300],['oignon',1],['huile',30]],
+ ['Four 210 °C. Coupe pommes de terre, carottes et oignon.','Dispose avec les cuisses dans un plat, huile, sel, poivre, paprika.','Enfourne 45 min en retournant à mi-cuisson.'],
+ 'Carottes rôties au four.'),
+R('merguez_couscous','Couscous aux merguez',40,2,'semoule','merguez',[],[['couscous',320],['merguez',8],['courgette',250],['carotte',250],['oignon',1],['tomates_conc',200],['bouillon',1],['huile',20]],
+ ['Fais revenir oignon, carottes et courgettes en morceaux dans l\'huile.','Ajoute tomates, bouillon et 300 ml d\'eau, cuis 20 min. Fais griller les merguez à part.','Prépare la semoule : même volume d\'eau bouillante, couvre 5 min, égraine.'],
+ 'Légumes servis à part, en bouillon.'),
+R('roesti','Galettes de pommes de terre au jambon et salade',40,3,'pommes de terre','jambon',[],[['pdt',1000],['oeuf',2],['jambon',150],['fromage',80],['huile',40],['farine',30],['salade',1],['tomate',150]],
+ ['Râpe les pommes de terre crues et presse-les dans un torchon.','Mélange avec œufs, farine, jambon en dés, fromage, sel, poivre.','Forme des galettes et fais-les dorer 5 min par face. Sers avec salade et tomates.'],
+ 'Salade et tomates à côté.'),
+R('pates_saucisse','Pâtes sauce tomate-saucisse',35,3,'pâtes','porc',[],[['pates',360],['saucisses',6],['tomates_conc',400],['oignon',1],['ail',1],['huile',10],['fromage',50]],
+ ['Sors la chair des saucisses et émiette-la dans l\'huile avec oignon et ail.','Ajoute les tomates, mijote 15 min.','Mélange aux pâtes cuites, parsème de fromage.'],
+ 'Sers des crudités à côté (carottes, concombre).'),
+R('feuilletes','Feuilletés jambon-fromage et salade',35,3,'pâte','jambon',['four'],[['pate_feuil',2],['jambon',200],['fromage',150],['oeuf',1],['salade',1],['tomate',200]],
+ ['Four 200 °C. Découpe la pâte en carrés.','Garnis de jambon et de fromage, ferme, dore à l\'œuf battu.','Enfourne 20 min. Sers avec salade et tomates.'],
+ 'Salade et tomates à volonté.'),
+R('quesadillas','Quesadillas poulet-fromage',30,2,'wraps','poulet',[],[['tortilla',8],['poulet',350],['fromage',200],['poivron',150],['oignon',1],['huile',15]],
+ ['Fais revenir poulet en lanières, oignon et poivron en petits dés (paprika).','Garnis la moitié d\'une tortilla de poulet et de fromage, replie.','Fais dorer à la poêle 2-3 min par face.'],
+ 'Poivron en petits dés fondu dans le fromage.'),
+R('poulet_paprika','Poulet crème-paprika et riz',35,2,'riz','poulet',[],[['poulet',500],['creme',200],['oignon',1],['poivron',150],['riz',300],['concentre',20],['huile',15]],
+ ['Fais dorer le poulet en morceaux avec l\'oignon.','Ajoute poivron en dés, concentré, paprika, crème. Mijote 12 min.','Sers avec le riz.'],
+ 'Poivron mijoté très tendre dans la sauce.'),
+R('steak_puree','Steaks hachés, purée et carottes',35,2,'pommes de terre','boeuf',[],[['hache',500],['pdt',900],['lait',100],['beurre',30],['carotte',400],['huile',10]],
+ ['Cuis pommes de terre et carottes. Écrase les pommes de terre avec lait et beurre.','Forme 4 steaks, sel, poivre, poêle 4 min par face.','Sers avec la purée et les carottes.'],
+ 'Carottes écrasées dans la purée ou sautées.'),
+R('pates_brocoli_lardons','Pâtes brocoli-lardons à la crème',30,3,'pâtes','porc',[],[['pates',360],['lardons',150],['brocoli',300],['creme',150],['fromage',60]],
+ ['Cuis les pâtes, ajoute le brocoli en petits bouquets les 5 dernières minutes.','Fais revenir les lardons, ajoute la crème.','Mélange le tout avec le fromage.'],
+ 'Brocoli en petits bouquets enrobés de crème.'),
+R('tortilla_pdt','Omelette épaisse pommes de terre-oignons (tortilla)',40,3,'pommes de terre','oeuf',[],[['oeuf',8],['pdt',700],['oignon',2],['jambon',100],['huile',40],['salade',1],['tomate',150]],
+ ['Cuis pommes de terre en lamelles et oignons dans l\'huile 15 min à feu doux.','Mélange avec les œufs battus et le jambon.','Verse dans la poêle, cuis 6 min, retourne avec une assiette, 5 min. Sers avec salade et tomates.'],
+ 'Salade et tomates à côté.'),
+R('pain_viande','Pain de viande, purée et carottes',45,2,'pommes de terre','boeuf',['four'],[['hache',600],['chapelure',60],['oeuf',1],['oignon',1],['carotte',150],['pdt',900],['lait',100],['beurre',30],['concentre',20]],
+ ['Mélange viande, chapelure, œuf, oignon et carotte râpés, concentré, sel, poivre. Forme un pain.','Four 200 °C pendant 35 min.','Prépare la purée avec lait et beurre.'],
+ 'Carotte râpée cachée dans la viande.'),
+R('poulet_tomate_mozza','Poulet sauce tomate-mozzarella et pâtes',35,2,'pâtes','poulet',[],[['poulet',450],['tomates_conc',400],['poivron',100],['oignon',1],['pates',360],['mozza',125],['huile',15]],
+ ['Fais dorer le poulet en morceaux avec oignon et poivron en dés.','Ajoute les tomates, mijote 15 min, ajoute la mozzarella en dés.','Sers avec les pâtes.'],
+ 'Poivron fondu dans la sauce tomate.'),
+R('saucisses_moutarde','Saucisses à la moutarde, purée et carottes',40,3,'pommes de terre','porc',[],[['saucisses',8],['pdt',900],['oignon',2],['moutarde',20],['creme',100],['lait',100],['beurre',30],['carotte',300]],
+ ['Cuis pommes de terre et carottes, écrase les pommes de terre avec lait et beurre.','Fais dorer les saucisses, ajoute oignons émincés, moutarde et crème. Mijote 8 min.','Sers avec purée et carottes.'],
+ 'Carottes sautées au beurre.'),
+R('amatriciana','Spaghetti aux lardons et tomates',30,3,'pâtes','porc',[],[['spaghetti',360],['lardons',200],['tomates_conc',400],['oignon',1],['fromage',60]],
+ ['Fais revenir oignon et lardons.','Ajoute les tomates, mijote 15 min.','Mélange avec les spaghetti et le fromage.'],
+ 'Crudités à côté (carottes, concombre).'),
+R('gratin_pdt_poireau','Gratin de pommes de terre, poireaux et jambon',45,2,'pommes de terre','jambon',['onepot','four'],[['pdt',1000],['poireau',500],['jambon',200],['creme',200],['lait',200],['fromage',120]],
+ ['Coupe pommes de terre en rondelles fines et poireaux en rondelles.','Dispose en couches avec le jambon dans le plat. Verse crème + lait, sel, poivre, muscade.','Couvre de fromage. Four 190 °C pendant 40 min.'],
+ 'Poireaux fondus entre les pommes de terre.'),
+R('dinde_pdt_paprika','Poêlée de dinde et pommes de terre au paprika',40,2,'pommes de terre','dinde',[],[['dinde',500],['pdt',900],['poivron',150],['oignon',1],['huile',40]],
+ ['Cuis les pommes de terre en dés 8 min, égoutte.','Fais-les dorer à la poêle avec l\'huile. Ajoute oignon et poivron en dés.','Ajoute la dinde en morceaux, paprika, sel, poivre, 8 min.'],
+ 'Poivron en petits dés mélangé aux pommes de terre.'),
+R('mac_cheese','Macaroni au fromage et jambon',30,3,'pâtes','jambon',[],[['pates',360],['lait',500],['beurre',40],['farine',40],['fromage',200],['jambon',150],['brocoli',150]],
+ ['Cuis les macaroni avec le brocoli en petits bouquets.','Béchamel : beurre + farine + lait, puis le fromage hors du feu.','Mélange pâtes, brocoli, jambon et sauce.'],
+ 'Brocoli en tout petits bouquets noyés dans le fromage.'),
+R('gratin_poisson','Gratin de poisson blanc et pommes de terre',45,1,'pommes de terre','poisson',['poisson','four'],[['poisson',300],['poulet',250],['pdt',900],['creme',200],['lait',100],['fromage',100],['citron',1],['poireau',200]],
+ ['Cuis les pommes de terre en rondelles 8 min. Fais fondre les poireaux.','Plat 1 : poisson, poireaux, crème. Plat 2 (ados) : poulet en dés, crème.','Couvre de pommes de terre, lait, fromage. Four 200 °C pendant 25 min.'],
+ 'Poireaux fondus dans la crème.','Ados : gratin au poulet à la place du poisson.'),
+R('pates_thon','Pâtes thon-tomate gratinées',35,1,'pâtes','poisson',['poisson','four'],[['pates',360],['thon',200],['jambon',100],['tomates_conc',400],['mozza',125],['oignon',1],['huile',10]],
+ ['Fais revenir l\'oignon, ajoute les tomates, mijote 10 min. Cuis les pâtes.','Parents : pâtes, sauce, thon. Ados : pâtes, sauce, jambon en dés.','Couvre de mozzarella, gratine 10 min au four.'],
+ 'Crudités à côté.','Ados : jambon à la place du thon.'),
+R('riz_saucisses','Riz aux saucisses et poivrons',40,3,'riz','porc',[],[['riz',300],['saucisses',6],['poivron',150],['tomates_conc',200],['oignon',1],['bouillon',1],['huile',10]],
+ ['Fais dorer les saucisses en tronçons avec oignon et poivron.','Ajoute le riz cru, les tomates et 600 ml d\'eau + bouillon.','Couvre, cuis 18 min à feu doux.'],
+ 'Poivron en petits dés fondu dans le riz.'),
+R('courgettes_farcies','Courgettes farcies au bœuf et au riz',45,2,'riz','boeuf',['onepot','four'],[['courgette',1000],['hache',450],['riz',100],['tomates_conc',200],['oignon',1],['fromage',80]],
+ ['Coupe les courgettes en deux, évide-les. Hache la chair.','Mélange viande, riz cuit, chair, oignon, tomates. Garnis les courgettes.','Fromage dessus, four 200 °C pendant 35 min.'],
+ 'Courgette fondante avec la farce.'),
+R('waterzooi','Waterzooi de poulet (à la belge)',45,2,'pommes de terre','poulet',[],[['poulet',500],['pdt',600],['carotte',250],['poireau',200],['creme',200],['bouillon',2],['beurre',20],['oeuf',1]],
+ ['Fais revenir poulet en morceaux, carottes et poireaux en petits dés dans le beurre.','Ajoute pommes de terre en dés, bouillon et eau pour couvrir. Cuis 25 min.','Hors du feu, lie avec crème et jaune d\'œuf.'],
+ 'Légumes en petits dés, fondus dans le bouillon crémeux.'),
+R('vol_au_vent','Vol-au-vent poulet-champignons et frites',45,2,'pommes de terre','poulet',['four'],[['vol',4],['poulet',450],['champignon',250],['creme',200],['beurre',40],['farine',40],['lait',300],['pdt',900],['huile',50]],
+ ['Frites au four (huile, 220 °C, 30 min).','Fais revenir poulet en dés et champignons. Sauce : beurre + farine + lait + crème.','Réchauffe les bouchées 8 min au four, garnis.'],
+ 'Champignons noyés dans la sauce.'),
+R('pdt_farcies','Pommes de terre farcies jambon-fromage',45,3,'pommes de terre','jambon',['onepot','four'],[['pdt',1200],['jambon',150],['fromage',150],['creme',100],['lardons',100]],
+ ['Cuis les pommes de terre entières 25 min au four 200 °C (ou au micro-ondes).','Évide-les, mélange la chair avec jambon, lardons, crème, fromage.','Remplis, couvre de fromage, gratine 15 min.'],
+ 'Sers avec salade ou tomates.'),
+R('spaghetti_courgettes','Spaghetti crémeux aux courgettes',25,3,'pâtes','porc',[],[['spaghetti',360],['courgette',400],['creme',150],['fromage',80],['lardons',100],['ail',1]],
+ ['Cuis les spaghetti. Fais revenir lardons et ail, puis courgettes râpées 6 min.','Ajoute la crème.','Mélange avec les pâtes et le fromage.'],
+ 'Courgette râpée fondue dans la crème.'),
+R('galettes_courgette','Galettes de courgettes-fromage et pommes de terre sautées',35,3,'pommes de terre','oeuf',[],[['courgette',600],['oeuf',3],['farine',60],['fromage',100],['jambon',100],['pdt',600],['huile',50]],
+ ['Râpe les courgettes, presse-les. Mélange avec œufs, farine, fromage, jambon en dés.','Fais dorer des galettes à la poêle.','Sers avec les pommes de terre sautées.'],
+ 'Courgette cachée dans les galettes.'),
+R('steak_champignons','Steak haché sauce champignons et frites au four',40,2,'pommes de terre','boeuf',[],[['hache',500],['champignon',250],['creme',150],['pdt',1000],['huile',40],['oignon',1]],
+ ['Frites au four (huile, 220 °C, 30 min).','Cuis les steaks 4 min par face, réserve.','Fais revenir oignon et champignons, ajoute la crème. Nappe les steaks.'],
+ 'Champignons dans la sauce.')
+
 ];
 const SOUPS=[
 {id:'s_potiron',name:'Soupe de potiron',fav:1,ing:[['potiron',800],['pdt',200],['oignon',1],['bouillon',2],['creme',100],['beurre',15]]},
@@ -260,7 +353,7 @@ function buildCtx(days,idx,date,self){
   const r=d.rid?rec(d.rid):null;
   if(r){use(r);if(!me){if(weekKey(d.date)===wk){if(r.tags.includes('onepot'))week.onepot++;if(r.tags.includes('poisson'))week.poisson++}
    if(Math.abs(j-idx)<=14)near.add(r.id)}}
-  if(!me&&d.soup){use(rec(d.soup));if(Math.abs(j-idx)<=14)soupsNear.add(d.soup)}
+  if(!me&&d.soup&&Math.abs(j-idx)<=14)soupsNear.add(d.soup)
  });
  const g=k=>{const d=days[k];return d&&d.rid?rec(d.rid):null};
  let last=-3;days.forEach((d,j)=>{const r=j!==idx&&d.rid?rec(d.rid):null;if(r&&r.tags.includes('poisson')&&j<idx)last=j});
@@ -313,7 +406,7 @@ function generate(){
 function shopping(){
  const F=+S.settings.factor||1,need={},uses={};
  (S.plan||[]).forEach(d=>{
-  [d.rid,d.soup].forEach(id=>{const r=id&&rec(id);if(!r)return;
+  [d.rid].forEach(id=>{const r=id&&rec(id);if(!r)return;
    r.ing.forEach(([ing,q])=>{need[ing]=(need[ing]||0)+q*F;(uses[ing]=uses[ing]||[]).push(r.name+' ('+shortDate(d.date)+')')})});
  });
  const have={};S.stock.forEach(s=>have[s.id]=s.q);
@@ -364,7 +457,7 @@ function dayCard(d,i){
   <span class="badge">⏱ ${r.t} min</span><span class="badge" title="Estimation indicative, sans prix">Éco ${stars(r.eco||2)}</span>${r.tags.includes('onepot')?'<span class="badge">One-pot four</span>':''}${r.tags.includes('poisson')?'<span class="badge f">Poisson/scampis</span>':''}
   ${r.alt?`<div class="alt">👦 ${esc(r.alt)}</div>`:''}<div class="veg">🥦 ${esc(r.veg||VEG_DEF)}</div>`}
  const s=d.soup&&rec(d.soup);
- const soup=s?`<div class="soup">🥣 Soupe libre-service : <b>${esc(s.name)}</b> <button class="btn s noprint" data-act="chgsoup" data-i="${i}">changer</button></div>`:'';
+ const soup=s?`<div class="soup">🥣 Soupe libre-service (hors courses) : <b>${esc(s.name)}</b> <button class="btn s noprint" data-act="chgsoup" data-i="${i}">changer</button></div>`:'';
  return`<div class="card day ${d.locked?'lock':''}"><div class="date">${longDate(d.date)}</div>${body}${soup}
  <div class="row noprint" style="margin-top:8px">
  ${d.rid?`<button class="btn s" data-act="view" data-id="${d.rid}">📖 Recette</button>`:''}
@@ -378,7 +471,7 @@ function viewCourses(){
  const rows=shopping(),buy=rows.filter(r=>r.buy>0),ok=rows.filter(r=>r.buy===0);
  const done=buy.filter(r=>S.checked[r.id]).length;
  let h=`<div class="row noprint"><button class="btn p" data-act="copy">📋 Copier la liste</button><button class="btn" data-act="print">🖨️ Imprimer</button><button class="btn" data-act="uncheck">Tout décocher</button><span class="sp"></span><span class="mut">${done}/${buy.length} coché(s)</span></div>
- <p class="mut">Quantités regroupées pour tout le mois, réserves déjà déduites. Rien n'est compté pour les pizzas/quiches du dimanche. Prix : non estimés (à ajouter toi-même).</p>`;
+ <p class="mut">Quantités regroupées pour tout le mois, réserves déjà déduites. Rien n'est compté pour les pizzas/quiches du dimanche ni pour la soupe. Prix : non estimés (à ajouter toi-même).</p>`;
  if(S.dirty)h+=`<div class="banner">🥫 Tes réserves ont changé depuis la dernière génération du menu.</div>`;
  RAYONS.forEach((ray,ri)=>{
   const l=buy.filter(r=>r.r===ri);if(!l.length)return;
