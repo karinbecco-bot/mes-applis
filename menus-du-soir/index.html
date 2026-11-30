@@ -66,7 +66,8 @@ td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertic
 
 <script>
 /* ============ DONNÉES ============ */
-const RAYONS=['Fruits & légumes','Viandes & poissons','Charcuterie','Crèmerie & œufs','Pâtes, riz & féculents','Épicerie','Boulangerie','Autre'];
+const RAYONS=['Fruits & légumes','Viandes & poissons','Charcuterie','Crèmerie & œufs','Pâtes, riz & féculents','Épicerie','Boulangerie','Autre','Surgelés'];
+const ORDER=[0,1,2,3,4,5,6,8,7];
 // [nom, unité de base (g, ml, p), index rayon]
 const ING={
 carotte:['Carottes','g',0],pdt:['Pommes de terre','g',0],oignon:['Oignons','p',0],ail:["Gousses d'ail",'p',0],
@@ -83,7 +84,27 @@ spaghetti:['Spaghetti','g',4],pates:['Pâtes (penne, macaroni)','g',4],lasagne:[
 couscous:['Semoule (couscous)','g',4],farine:['Farine','g',5],chapelure:['Chapelure','g',5],bouillon:['Cubes de bouillon','p',5],
 huile:['Huile (olive / tournesol)','ml',5],lait_coco:['Lait de coco','ml',5],moutarde:['Moutarde','g',5],
 levure:['Sachets de levure chimique','p',5],gnocchi:['Gnocchis','g',4],cuisses:['Cuisses de poulet','p',1],merguez:['Merguez','p',1],thon:['Thon en boîte (égoutté)','g',5],pate_feuil:['Pâte feuilletée (rouleau)','p',6],vol:['Bouchées à la reine (vol-au-vent)','p',6],
-pain_mie:['Pain de mie (tranches)','p',6],tortilla:['Tortillas','p',6],pain_burger:['Pains à burger','p',6],petit_pain:['Pains à hot-dog','p',6]
+pain_mie:['Pain de mie (tranches)','p',6],tortilla:['Tortillas','p',6],pain_burger:['Pains à burger','p',6],petit_pain:['Pains à hot-dog','p',6],
+patate_douce:['Patates douces','g',0],aubergine:['Aubergines','g',0],chou_blanc:['Chou blanc','g',0],chou_rouge:['Chou rouge','g',0],chou_bruxelles:['Choux de Bruxelles','g',0],
+celeri_rave:['Céleri-rave','g',0],celeri_branche:['Céleri branche','g',0],radis:['Radis','g',0],betterave:['Betteraves cuites','g',0],epinards:['Épinards frais','g',0],
+navet:['Navets','g',0],panais:['Panais','g',0],fenouil:['Fenouil','g',0],tomates_cerises:['Tomates cerises','g',0],persil:['Persil (botte)','p',0],basilic:['Basilic (pot)','p',0],
+ciboulette:['Ciboulette (botte)','p',0],gingembre:['Gingembre frais','g',0],echalote:['Échalotes','p',0],oignon_rouge:['Oignons rouges','p',0],oignon_nouveau:['Oignons nouveaux','p',0],
+pomme:['Pommes','p',0],poire:['Poires','p',0],orange:['Oranges','p',0],banane:['Bananes','p',0],avocat:['Avocats','p',0],kiwi:['Kiwis','p',0],butternut:['Courge butternut','g',0],
+salade_mache:["Mâche",'g',0],potimarron:['Potimarron','g',0],
+cote_porc:['Côtes de porc','p',1],roti_porc_cru:['Rôti de porc','g',1],hache_porc:['Viande hachée de porc','g',1],hache_mixte:['Viande hachée mixte','g',1],
+hache_volaille:['Viande hachée de volaille','g',1],escalope_porc:['Escalopes de porc','g',1],poulet_entier:['Poulet entier','p',1],ailes_poulet:['Ailes de poulet','g',1],
+roti_boeuf:['Rôti de bœuf','g',1],boeuf_braiser:['Bœuf à braiser','g',1],steak_boeuf:['Steaks de bœuf','p',1],chipolatas:['Chipolatas','p',1],knacks:['Knacks','p',1],pangasius:['Filet de pangasius','g',1],
+chorizo:['Chorizo','g',2],jambon_cru:['Jambon cru','g',2],bacon:['Bacon (tranches)','g',2],blanc_dinde_fume:['Blanc de dinde fumé','g',2],
+yaourt:['Yaourt nature','g',3],fromage_blanc:['Fromage blanc','g',3],creme_fraiche:['Crème fraîche','ml',3],mascarpone:['Mascarpone','g',3],parmesan:['Parmesan','g',3],
+gruyere:['Gruyère','g',3],feta:['Feta','g',3],chevre:['Fromage de chèvre','g',3],fromage_tartiner:['Fromage à tartiner','g',3],raclette:['Fromage à raclette','g',3],lait_ecreme:['Lait écrémé','ml',3],
+tagliatelles:['Tagliatelles','g',4],fusilli:['Fusilli','g',4],coquillettes:['Coquillettes','g',4],vermicelles:['Vermicelles','g',4],riz_basmati:['Riz basmati','g',4],riz_rond:['Riz rond (risotto)','g',4],
+boulgour:['Boulgour','g',4],quinoa:['Quinoa','g',4],flocons:["Flocons d'avoine",'g',4],polenta:['Polenta','g',4],ble:['Blé précuit','g',4],nouilles:['Nouilles','g',4],
+sucre:['Sucre','g',5],cassonade:['Cassonade','g',5],miel:['Miel','g',5],vinaigre:['Vinaigre','ml',5],balsamique:['Vinaigre balsamique','ml',5],sel:['Sel','g',5],bouillon_liq:['Bouillon liquide','ml',5],
+ketchup:['Ketchup','g',5],mayo:['Mayonnaise','g',5],sauce_tomate:['Sauce tomate (bocal)','g',5],pesto:['Pesto','g',5],olives:['Olives','g',5],maizena:['Maïzena','g',5],
+paprika:['Paprika','g',5],curry:['Curry (poudre)','g',5],herbes_provence:['Herbes de Provence','g',5],
+pate_brisee:['Pâte brisée (rouleau)','p',6],pate_pizza:['Pâte à pizza (rouleau)','p',6],baguette:['Baguettes','p',6],pita:['Pains pita','p',6],naan:['Pains naan','p',6],
+epinards_surg:['Épinards hachés surgelés','g',8],frites_surg:['Frites surgelées','g',8],nuggets_surg:['Nuggets de poulet surgelés','g',8],brocoli_surg:['Brocoli surgelé','g',8],
+mais_surg:['Maïs surgelé','g',8],bat_poisson:['Bâtonnets de poisson surgelés','p',8],cordon_surg:['Cordons bleus surgelés','p',8],fruits_rouges_surg:['Fruits rouges surgelés','g',8]
 };
 const VEG_DEF='Sers des crudités à côté (carottes, concombre, tomates) : ils piochent, mais ils en mangent.';
 const R=(id,name,t,eco,base,prot,tags,ing,steps,veg,alt)=>({id,name,t,eco,base,prot,tags,ing,steps,veg,alt,type:'plat'});
@@ -595,7 +616,7 @@ function viewCourses(){
  let h=`<div class="row noprint"><button class="btn p" data-act="copy">📋 Copier la liste</button><button class="btn" data-act="print">🖨️ Imprimer</button><button class="btn" data-act="uncheck">Tout décocher</button><span class="sp"></span><span class="mut">${done}/${buy.length} coché(s)</span></div>
  <p class="mut">Quantités regroupées pour tout le mois, réserves déjà déduites. Rien n'est compté pour les pizzas/quiches du dimanche ni pour la soupe. Prix : non estimés (à ajouter toi-même).</p>`;
  if(S.dirty)h+=`<div class="banner">🥫 Tes réserves ont changé depuis la dernière génération du menu.</div>`;
- RAYONS.forEach((ray,ri)=>{
+ ORDER.forEach(ri=>{const ray=RAYONS[ri];
   const l=buy.filter(r=>r.r===ri);if(!l.length)return;
   h+=`<h2>${ray}</h2><div class="card" style="padding:4px 12px"><ul class="shop">`+l.map(r=>`<li class="${S.checked[r.id]?'done':''}"><input type="checkbox" data-act="chk" data-id="${r.id}" ${S.checked[r.id]?'checked':''}>
    <div class="t" style="flex:1"><b>${esc(r.name)}</b>${r.have>0?`<div class="mut">besoin ${fmtQty(r.need,r.u)} − réserve ${fmtQty(r.have,r.u)}</div>`:''}
@@ -632,7 +653,7 @@ function syncUnit(){
 function viewRecettes(){
  const fl={tous:()=>true,four:r=>r.tags.includes('onepot'),poisson:r=>r.tags.includes('poisson'),rapide:r=>r.t<=30,soupe:r=>r.type==='soupe',moi:r=>r.custom,exclu:r=>S.banned.includes(r.id)};
  const all=[...dinners(),...soups()].filter(fl[recFilter]);
- let h=`<div class="row noprint"><button class="btn p" data-act="newRec">➕ Ajouter ma recette</button></div><div class="chips" style="margin:10px 0">`+
+ let h=`<div class="row noprint"><button class="btn p" data-act="newRec">➕ Ajouter ma recette</button><button class="btn g" data-act="spModal">🔎 Chercher / importer (Spoonacular)</button></div><div class="chips" style="margin:10px 0">`+
  [['tous','Toutes'],['four','One-pot four'],['poisson','Poisson'],['rapide','≤ 30 min'],['soupe','Soupes'],['moi','Les miennes'],['exclu','👎 Exclues']].map(([k,l])=>`<button class="btn s ${recFilter===k?'p':''}" data-act="filt" data-id="${k}">${l}</button>`).join('')+'</div>';
  h+=`<p class="mut">${all.length} recette(s). Pas de saumon ni de légumineuses (ni soja) dans les recettes proposées.</p><div class="grid">`+
  all.map(r=>{const b=S.banned.includes(r.id);return`<div class="card"><h3>${esc(r.name)}</h3><span class="badge">⏱ ${r.t} min</span><span class="badge">${r.type==='soupe'?'Soupe':'Éco '+stars(r.eco||2)}</span>${r.custom?'<span class="badge f">à moi</span>':''}
@@ -652,7 +673,7 @@ function viewReglages(){const st=S.settings;
  <button class="btn p" data-act="saveSet">Enregistrer et régénérer</button></div>
  <h2>Clé Spoonacular</h2><div class="card"><div class="row"><div style="flex:1;min-width:220px"><label>Clé API</label><input type="password" id="spKey" value="${esc(getKey())}" placeholder="Colle ta clé ici" autocomplete="off" style="width:100%"></div>
  <div><label>&nbsp;</label><button class="btn p" data-act="saveKey">Enregistrer</button></div><div><label>&nbsp;</label><button class="btn d" data-act="delKey">Effacer</button></div></div>
- <p class="mut">${getKey()?'✅ Une clé est enregistrée.':'Aucune clé enregistrée.'} La clé reste uniquement dans ce navigateur : elle n'est pas dans le fichier de l'appli ni dans la sauvegarde exportée. Elle n'est pas encore utilisée par l'appli.</p></div>
+ <p class="mut">${getKey()?'✅ Une clé est enregistrée.':'Aucune clé enregistrée.'} La clé reste uniquement dans ce navigateur : elle n'est pas dans le fichier de l'appli ni dans la sauvegarde exportée. Elle sert à chercher et importer des recettes (onglet Recettes).</p></div>
  <h2>Sauvegarde</h2><div class="card"><p class="mut">Tout est enregistré dans ce navigateur uniquement. Fais une copie de temps en temps.</p><div class="row">
  <button class="btn" data-act="export">💾 Exporter</button><label class="btn" style="margin:0">📂 Importer<input type="file" id="imp" accept=".json" style="display:none"></label>
  <button class="btn d" data-act="reset">🗑️ Tout effacer</button></div></div>`;
@@ -666,7 +687,7 @@ function viewRecipe(id){
  <h2>Ingrédients</h2><ul>${r.ing.map(([i,q])=>{const g=getIng(i);return g?`<li>${fmtQty(Math.round(q*F*100)/100,g[1])} ${esc(g[0])}</li>`:''}).join('')}</ul>
  ${r.alt?`<div class="alt" style="background:#e0f2fe;padding:8px;border-radius:8px">👦 ${esc(r.alt)}</div>`:''}
  <h2>Préparation</h2><ol>${(r.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
- <p>🥦 ${esc(r.veg||VEG_DEF)}</p><p class="mut">Quantités indicatives, à ajuster à ton goût.</p>`);
+ <p>🥦 ${esc(r.veg||VEG_DEF)}</p><p class="mut">Quantités indicatives, à ajuster à ton goût.</p>${r.src?`<p class="mut">Source : ${esc(r.src)} (via Spoonacular)</p>`:''}`);
 }
 function changeModal(i){
  const d=S.plan[i];const ctx=buildCtx(S.plan,i,d.date);const rnd=rng(Date.now()%100000);
@@ -684,20 +705,105 @@ function soupModal(i){
  openModal(`<div class="row"><h3 style="flex:1">Choisir la soupe</h3><button class="btn s" data-act="close">✕</button></div>`+
  soups().filter(s=>!S.banned.includes(s.id)).map(s=>`<div class="pick" data-act="setSoup" data-i="${i}" data-id="${s.id}"><b>${esc(s.name)}</b>${s.fav?' ❤️':''}</div>`).join(''));
 }
-let rowN=0;
-function recForm(){
- openModal(`<div class="row"><h3 style="flex:1">Ajouter ma recette</h3><button class="btn s" data-act="close">✕</button></div>
- <label>Nom</label><input id="fmName" style="width:100%"><div class="row" style="margin-top:8px">
- <div><label>Type</label><select id="fmType"><option value="plat">Repas du soir</option><option value="soupe">Soupe</option></select></div>
- <div><label>Temps (min)</label><input id="fmT" type="number" value="30" style="width:80px"></div></div>
- <h2>Ingrédients (pour 4 personnes)</h2><div id="fmIng"></div><button class="btn s" data-act="addRow">+ ingrédient</button>
- <h2>Préparation (une étape par ligne)</h2><textarea id="fmSteps" rows="4" style="width:100%"></textarea>
- <div class="row" style="margin-top:10px"><button class="btn p" data-act="saveRec">Enregistrer</button></div>`);
- rowN=0;addRow();addRow();addRow();
+/* ---- Spoonacular : recherche + import ---- */
+const SP_URL='https://api.spoonacular.com';
+const BAD=/salmon|saumon|lentil|chickpea|garbanzo|\bbeans?\b|\bpeas?\b|\bsoy|tofu|peanut|edamame|hummus|lupin|semolina/i;
+const SP_EXCL='salmon,lentils,chickpeas,beans,peas,soy,tofu,peanut,semolina';
+const SKIPI=/\b(salt|water|ice)\b|^(black |ground |freshly ground )?(black )?pepper$|cooking spray/i;
+const EN2ID=[
+[/coconut milk/i,'lait_coco'],[/tomato (paste|puree)/i,'concentre'],[/(canned|diced|crushed|chopped) tomato|tomato sauce|passata/i,'tomates_conc'],
+[/sweet potato/i,'patate_douce'],[/eggplant|aubergine/i,'aubergine'],[/spinach/i,'epinards'],[/red cabbage/i,'chou_rouge'],[/cabbage/i,'chou_blanc'],
+[/parmesan/i,'parmesan'],[/feta/i,'feta'],[/yogh?urt/i,'yaourt'],[/creme fraiche|sour cream/i,'creme_fraiche'],[/mascarpone/i,'mascarpone'],[/basmati/i,'riz_basmati'],[/bulgur/i,'boulgour'],
+[/quinoa/i,'quinoa'],[/\boats\b/i,'flocons'],[/honey/i,'miel'],[/ketchup/i,'ketchup'],[/pesto/i,'pesto'],[/\bolives?\b(?! oil)/i,'olives'],[/ground pork|minced pork/i,'hache_porc'],
+[/chicken wing/i,'ailes_poulet'],[/whole chicken/i,'poulet_entier'],[/pork chop/i,'cote_porc'],[/red onion/i,'oignon_rouge'],[/spring onion|scallion|green onion/i,'oignon_nouveau'],[/shallot/i,'echalote'],
+[/parsley/i,'persil'],[/basil/i,'basilic'],[/chives/i,'ciboulette'],[/ginger/i,'gingembre'],[/\bapples?\b/i,'pomme'],[/\bpears?\b/i,'poire'],[/avocado/i,'avocat'],[/kiwi/i,'kiwi'],[/celery/i,'celeri_branche'],[/potato/i,'pdt'],[/carrot/i,'carotte'],[/onion|shallot/i,'oignon'],[/garlic/i,'ail'],[/zucchini|courgette/i,'courgette'],[/leek/i,'poireau'],
+[/bell pepper|red pepper|green pepper|yellow pepper|capsicum/i,'poivron'],[/tomato/i,'tomate'],[/mushroom/i,'champignon'],[/broccoli/i,'brocoli'],[/pumpkin|butternut/i,'potiron'],
+[/cauliflower/i,'chou_fleur'],[/cucumber/i,'concombre'],[/lettuce/i,'salade'],[/endive|chicory/i,'chicon'],[/lemon/i,'citron'],[/corn/i,'mais'],
+[/ground beef|minced beef|beef mince|ground meat/i,'hache'],[/chicken breast/i,'poulet'],[/drumstick/i,'pilons'],[/sausage/i,'saucisses'],[/bacon|lardons|pancetta/i,'lardons'],
+[/turkey/i,'dinde'],[/pork (loin|tenderloin|fillet)|pork/i,'porc'],[/\b(cod|haddock|hake|pollock|tilapia|white fish)\b/i,'poisson'],[/shrimp|prawn/i,'scampis'],[/\bham\b/i,'jambon'],
+[/mozzarella/i,'mozza'],[/(heavy|double|single|whipping|cooking)? ?cream/i,'creme'],[/butter/i,'beurre'],[/cheese|parmesan|gruyere|cheddar|emmental/i,'fromage'],
+[/\bmilk\b/i,'lait'],[/\beggs?\b/i,'oeuf'],[/spaghetti/i,'spaghetti'],[/pasta|penne|macaroni|fusilli|tagliatelle/i,'pates'],[/lasagn/i,'lasagne'],[/\brice\b/i,'riz'],
+[/couscous/i,'couscous'],[/flour/i,'farine'],[/breadcrumb/i,'chapelure'],[/bouillon|stock cube/i,'bouillon'],[/\boil\b/i,'huile'],[/mustard/i,'moutarde'],
+[/tortilla|wrap/i,'tortilla'],[/gnocchi/i,'gnocchi'],[/tuna/i,'thon'],[/puff pastry/i,'pate_feuil'],[/baking powder/i,'levure']];
+async function spFetch(path,params){
+ const k=getKey();if(!k)throw new Error('Aucune clé enregistrée : ajoute-la dans Réglages.');
+ const u=new URL(SP_URL+path);Object.entries(params).forEach(([a,b])=>u.searchParams.set(a,b));u.searchParams.set('apiKey',k);
+ let r;try{r=await fetch(u)}catch(e){throw new Error('Connexion impossible (internet ? ou le service refuse les appels depuis ce fichier).')}
+ if(r.status===401||r.status===403)throw new Error('Clé refusée par Spoonacular : vérifie-la dans Réglages.');
+ if(r.status===402)throw new Error('Quota journalier de ta clé dépassé : réessaie demain.');
+ if(r.status===429)throw new Error('Trop de demandes : attends une minute.');
+ if(!r.ok)throw new Error('Erreur Spoonacular ('+r.status+').');
+ return r.json();
 }
-function addRow(){const d=document.createElement('div');d.className='row fmRow';d.style.marginBottom='6px';
+function spPrefill(d){
+ const sv=+d.servings>0?+d.servings:4,f=4/sv,rows=[],flags=[],unk=[];
+ (d.extendedIngredients||[]).forEach(e=>{
+  const nm=e.nameClean||e.name||e.originalName||'';
+  if(BAD.test(nm)||BAD.test(e.originalName||''))flags.push(nm);
+  if(SKIPI.test(nm.trim()))return;
+  const m=(e.measures&&e.measures.metric)||{amount:e.amount,unitShort:e.unit};
+  let q=+m.amount||0,u=String(m.unitShort||'').toLowerCase().replace(/\.$/,'');
+  let bu;
+  if(u==='g')bu='g';else if(u==='kg'){q*=1000;bu='g'}else if(u==='ml')bu='ml';else if(u==='l'){q*=1000;bu='ml'}
+  else if(u==='tbsp'||u==='tbsps'){q*=15;bu='ml'}else if(u==='tsp'||u==='tsps'){q*=5;bu='ml'}else bu='p';
+  q=Math.round(q*f*10)/10;if(bu!=='p')q=Math.round(q/5)*5||5;
+  let name=nm,mapped=false;
+  for(const [re,id] of EN2ID){if(re.test(nm)){if(id&&getIng(id)&&getIng(id)[1]===bu){name=getIng(id)[0];mapped=true}break}}
+  if(!mapped)unk.push(nm);
+  rows.push({n:name,q,u:bu});
+ });
+ let steps=[];
+ if(d.analyzedInstructions&&d.analyzedInstructions[0])steps=d.analyzedInstructions[0].steps.map(s=>s.step);
+ else if(d.instructions)steps=String(d.instructions).replace(/<[^>]+>/g,'\n').split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ return{name:d.title||'',type:'plat',t:+d.readyInMinutes||30,rows,steps,src:d.sourceUrl||d.spoonacularSourceUrl||'',flags,unk,
+  note:`Recette importée de Spoonacular, <b>pour ${sv} portion(s) ramenée(s) à 4</b>. Texte en anglais : relis, traduis si besoin.`+
+  (unk.length?`<br>⚠️ Ingrédients pas reconnus (ils resteront séparés de ton catalogue tant que tu ne mets pas le nom français du catalogue) : <i>${unk.map(esc).join(', ')}</i>.`:'')+
+  (flags.length?`<br>🚫 Attention, contient : <b>${flags.map(esc).join(', ')}</b> (saumon, légumineuse, soja ou semoule).`:'')};
+}
+function spModal(){
+ openModal(`<div class="row"><h3 style="flex:1">🔎 Spoonacular</h3><button class="btn s" data-act="close">✕</button></div>
+ <h2>Chercher une recette</h2><div class="row"><input id="spQ" placeholder="en anglais, ex. chicken pasta" style="flex:1;min-width:180px">
+ <select id="spT"><option value="45">≤ 45 min</option><option value="30">≤ 30 min</option><option value="0">Peu importe</option></select><button class="btn p" data-act="spSearch">Chercher</button></div>
+ <p class="mut">Sont exclus d'office : saumon, légumineuses, soja, semoule.</p><div id="spRes"></div>
+ <h2>Importer depuis un lien</h2><div class="row"><input id="spU" placeholder="https://…" style="flex:1;min-width:180px"><button class="btn p" data-act="spImport">Importer</button></div><div id="spMsg" class="mut"></div>`);
+}
+let spResults=[];
+async function spSearch(){
+ const q=$('#spQ').value.trim(),box=$('#spRes');if(!q){toast('Écris ce que tu cherches');return}
+ box.innerHTML='<p class="mut">Recherche…</p>';
+ try{const p={query:q,number:10,type:'main course',addRecipeInformation:'true',instructionsRequired:'true',fillIngredients:'true',excludeIngredients:SP_EXCL};
+  if(+$('#spT').value)p.maxReadyTime=$('#spT').value;
+  const r=await spFetch('/recipes/complexSearch',p);spResults=r.results||[];
+  box.innerHTML=spResults.length?spResults.map((d,i)=>`<div class="pick" data-act="spPick" data-i="${i}">${d.image?`<img src="${esc(d.image)}" alt="" width="64" height="48" style="border-radius:6px;object-fit:cover">`:''}<div style="flex:1"><b>${esc(d.title)}</b><div class="mut">⏱ ${d.readyInMinutes||'?'} min · ${d.servings||'?'} portions</div></div></div>`).join(''):'<p class="mut">Aucun résultat : essaie d\'autres mots (en anglais).</p>';
+ }catch(e){box.innerHTML='<div class="banner">'+esc(e.message)+'</div>'}
+}
+async function spImport(){
+ const u=$('#spU').value.trim(),m=$('#spMsg');if(!/^https?:\/\//i.test(u)){toast('Colle un lien qui commence par http');return}
+ m.textContent='Import en cours…';
+ try{const d=await spFetch('/recipes/extract',{url:u,analyze:'true'});
+  if(!d.extendedIngredients||!d.extendedIngredients.length){m.innerHTML='<div class="banner">Aucun ingrédient trouvé sur cette page.</div>';return}
+  const pf=spPrefill(d);if(!pf.src)pf.src=u;recForm(pf);
+ }catch(e){m.innerHTML='<div class="banner">'+esc(e.message)+'</div>'}
+}
+/* ---- formulaire de recette (manuel ou pré-rempli) ---- */
+let curSrc='';
+const UL={g:'g',ml:'ml',p:'pièce(s)'};
+function recForm(pf){
+ pf=pf||{};curSrc=pf.src||'';
+ openModal(`<div class="row"><h3 style="flex:1">${pf.rows?'Relire la recette importée':'Ajouter ma recette'}</h3><button class="btn s" data-act="close">✕</button></div>
+ ${pf.note?`<div class="banner">${pf.note}</div>`:''}
+ <label>Nom</label><input id="fmName" style="width:100%" value="${esc(pf.name||'')}"><div class="row" style="margin-top:8px">
+ <div><label>Type</label><select id="fmType"><option value="plat">Repas du soir</option><option value="soupe">Soupe</option></select></div>
+ <div><label>Temps (min)</label><input id="fmT" type="number" value="${pf.t||30}" style="width:80px"></div></div>
+ <h2>Ingrédients (pour 4 personnes)</h2><div id="fmIng"></div><button class="btn s" data-act="addRow">+ ingrédient</button>
+ <h2>Préparation (une étape par ligne)</h2><textarea id="fmSteps" rows="5" style="width:100%">${esc((pf.steps||[]).join('\n'))}</textarea>
+ <div class="row" style="margin-top:10px"><button class="btn p" data-act="saveRec">Enregistrer</button></div>`);
+ if(pf.rows&&pf.rows.length)pf.rows.forEach(addRow);else{addRow();addRow();addRow()}
+}
+function addRow(r){r=(r&&r.n!==undefined)?r:null;const d=document.createElement('div');d.className='row fmRow';d.style.marginBottom='6px';
  d.innerHTML=`<input class="fi" list="ingList" placeholder="Ingrédient" style="flex:2;min-width:140px"><input class="fq" type="number" min="0" step="any" placeholder="Qté" style="width:80px"><select class="fu"><option>g</option><option>kg</option><option>ml</option><option>L</option><option>pièce(s)</option></select>`;
- $('#fmIng').appendChild(d)}
+ $('#fmIng').appendChild(d);
+ if(r){d.querySelector('.fi').value=r.n;d.querySelector('.fq').value=r.q;d.querySelector('.fu').value=UL[r.u]}}
 function saveRec(){
  const name=$('#fmName').value.trim();if(!name){toast('Donne un nom à ta recette');return}
  const ing=[];
@@ -706,12 +812,13 @@ function saveRec(){
   if(!n||!(q>0))continue;
   const mult=(u==='kg'||u==='L')?1000:1,base=(u==='g'||u==='kg')?'g':(u==='ml'||u==='L')?'ml':'p';
   let id=findIng(n);
-  if(!id){id='x_'+norm(n).replace(/[^a-z0-9]+/g,'_');S.customIng[id]=[n,base,7]}
+  if(id){const cu=getIng(id)[1];if(cu!==base){toast('« '+getIng(id)[0]+' » se compte en '+UL[cu]+' : change l\'unité');return}}
+  else{id='x_'+norm(n).replace(/[^a-z0-9]+/g,'_');if(!S.customIng[id])S.customIng[id]=[n,base,7]}
   ing.push([id,q*mult]);
  }
  if(!ing.length){toast('Ajoute au moins un ingrédient avec sa quantité');return}
  S.customRecipes.push({id:'c_'+Date.now(),name,type:$('#fmType').value,t:+$('#fmT').value||30,eco:2,base:'autre',prot:'x_'+Date.now(),tags:[],ing,
-  steps:$('#fmSteps').value.split('\n').map(s=>s.trim()).filter(Boolean),veg:'',custom:true});
+  steps:$('#fmSteps').value.split('\n').map(s=>s.trim()).filter(Boolean),veg:'',custom:true,src:curSrc});
  refreshRec();save();closeModal();toast('Recette ajoutée : tu peux la choisir avec « Changer »');render();
 }
 function fixMissing(){
@@ -746,7 +853,7 @@ document.addEventListener('click',e=>{
  case'chk':return;
  case'uncheck':S.checked={};save();render();return;
  case'copy':{const rows=shopping().filter(r=>r.buy>0);let t='LISTE DE COURSES\n';
-  RAYONS.forEach((ray,ri)=>{const l=rows.filter(r=>r.r===ri);if(l.length)t+='\n'+ray.toUpperCase()+'\n'+l.map(r=>'☐ '+fmtQty(r.buy,r.u)+' '+r.name).join('\n')+'\n'});
+  ORDER.forEach(ri=>{const ray=RAYONS[ri];const l=rows.filter(r=>r.r===ri);if(l.length)t+='\n'+ray.toUpperCase()+'\n'+l.map(r=>'☐ '+fmtQty(r.buy,r.u)+' '+r.name).join('\n')+'\n'});
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Liste copiée ✔')).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Liste copiée ✔')});return}
  case'stAdd':{const n=$('#stName').value.trim(),q=parseFloat($('#stQty').value);
   if(!n||!(q>0)){toast('Indique un aliment et une quantité');return}
@@ -760,6 +867,10 @@ document.addEventListener('click',e=>{
  case'filt':recFilter=id;render();return;
  case'ban':{const k=S.banned.indexOf(id);if(k>=0)S.banned.splice(k,1);else S.banned.push(id);save();render();toast(k>=0?'Recette remise dans les propositions':'Elle ne sera plus proposée (les jours déjà planifiés ne changent pas)');return}
  case'newRec':recForm();return;
+ case'spModal':spModal();return;
+ case'spSearch':spSearch();return;
+ case'spImport':spImport();return;
+ case'spPick':{const d=spResults[i];if(d)recForm(spPrefill(d));return}
  case'addRow':addRow();return;
  case'saveRec':saveRec();return;
  case'delRec':if(!confirm('Supprimer cette recette ?'))return;S.customRecipes=S.customRecipes.filter(r=>r.id!==id);refreshRec();fixMissing();save();render();return;
