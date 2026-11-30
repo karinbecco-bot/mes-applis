@@ -82,7 +82,7 @@ fromage_tr:['Fromage en tranches','p',3],mozza:['Mozzarella','g',3],oeuf:['Œufs
 spaghetti:['Spaghetti','g',4],pates:['Pâtes (penne, macaroni)','g',4],lasagne:['Feuilles de lasagne','g',4],riz:['Riz','g',4],
 couscous:['Semoule (couscous)','g',4],farine:['Farine','g',5],chapelure:['Chapelure','g',5],bouillon:['Cubes de bouillon','p',5],
 huile:['Huile (olive / tournesol)','ml',5],lait_coco:['Lait de coco','ml',5],moutarde:['Moutarde','g',5],
-gnocchi:['Gnocchis','g',4],cuisses:['Cuisses de poulet','p',1],merguez:['Merguez','p',1],thon:['Thon en boîte (égoutté)','g',5],pate_feuil:['Pâte feuilletée (rouleau)','p',6],vol:['Bouchées à la reine (vol-au-vent)','p',6],
+levure:['Sachets de levure chimique','p',5],gnocchi:['Gnocchis','g',4],cuisses:['Cuisses de poulet','p',1],merguez:['Merguez','p',1],thon:['Thon en boîte (égoutté)','g',5],pate_feuil:['Pâte feuilletée (rouleau)','p',6],vol:['Bouchées à la reine (vol-au-vent)','p',6],
 pain_mie:['Pain de mie (tranches)','p',6],tortilla:['Tortillas','p',6],pain_burger:['Pains à burger','p',6],petit_pain:['Pains à hot-dog','p',6]
 };
 const VEG_DEF='Sers des crudités à côté (carottes, concombre, tomates) : ils piochent, mais ils en mangent.';
@@ -284,7 +284,127 @@ R('galettes_courgette','Galettes de courgettes-fromage et pommes de terre sauté
 R('steak_champignons','Steak haché sauce champignons et frites au four',40,2,'pommes de terre','boeuf',[],[['hache',500],['champignon',250],['creme',150],['pdt',1000],['huile',40],['oignon',1]],
  ['Frites au four (huile, 220 °C, 30 min).','Cuis les steaks 4 min par face, réserve.','Fais revenir oignon et champignons, ajoute la crème. Nappe les steaks.'],
  'Champignons dans la sauce.')
-
+,
+R('croque_madame','Croque-madame et salade',25,3,'pain','oeuf',[],[['pain_mie',8],['jambon',150],['fromage',150],['oeuf',4],['beurre',20],['salade',1],['tomate',200]],
+ ['Monte 4 croques : pain, jambon, fromage, pain. Dore-les au beurre à la poêle ou sous le gril.','Fais cuire 4 œufs au plat.','Pose un œuf sur chaque croque. Sers avec salade et tomates.'],
+ 'Salade et tomates à côté.'),
+R('pates_4fromages','Pâtes aux fromages et jambon',25,3,'pâtes','jambon',[],[['pates',360],['fromage',150],['creme',200],['jambon',150],['mozza',100]],
+ ['Cuis les pâtes.','Chauffe la crème avec le fromage et la mozzarella en dés jusqu\'à ce qu\'ils fondent.','Mélange avec les pâtes et le jambon en lanières.'],
+ 'Crudités à côté (carottes, concombre).'),
+R('poulet_farci','Blancs de poulet farcis jambon-fromage et pommes de terre',45,2,'pommes de terre','poulet',['onepot','four'],[['poulet',600],['jambon',120],['fromage_tr',4],['pdt',1000],['huile',40],['carotte',250]],
+ ['Four 210 °C. Pommes de terre et carottes en morceaux dans un plat avec l\'huile.','Ouvre les blancs en deux, garnis de jambon et de fromage, ferme avec un pic.','Pose-les sur les légumes. Enfourne 40 min.'],
+ 'Carottes rôties au four.'),
+R('boulettes_riz','Boulettes au fromage, riz et sauce tomate',40,3,'riz','boeuf',[],[['hache',500],['oeuf',1],['chapelure',40],['fromage',80],['riz',300],['tomates_conc',400],['oignon',1],['huile',15]],
+ ['Mélange viande, œuf, chapelure, fromage, sel, poivre. Forme des boulettes.','Fais-les dorer dans l\'huile avec l\'oignon, ajoute les tomates, mijote 15 min.','Cuis le riz et sers.'],
+ 'Crudités à côté.'),
+R('macaroni_saucisses','Macaroni gratinés aux saucisses',40,3,'pâtes','porc',['four'],[['pates',340],['saucisses',6],['lait',400],['beurre',40],['farine',40],['fromage',150]],
+ ['Cuis les macaroni. Coupe les saucisses en rondelles et fais-les dorer.','Béchamel : beurre + farine + lait, puis la moitié du fromage.','Mélange tout dans un plat, fromage dessus. Four 200 °C pendant 15 min.'],
+ 'Sers avec tomates ou carottes crues.'),
+R('poireaux_jambon','Poireaux gratinés au jambon',45,2,'pommes de terre','jambon',['four'],[['poireau',1000],['jambon',240],['pdt',800],['lait',500],['beurre',50],['farine',50],['fromage',120]],
+ ['Cuis poireaux entiers et pommes de terre 15 min.','Béchamel : beurre + farine + lait.','Enroule les poireaux dans le jambon, nappe de béchamel et de fromage. Four 200 °C pendant 20 min.'],
+ 'Poireaux tendres sous la béchamel.'),
+R('milanaise','Escalopes milanaise et spaghetti sauce tomate',40,2,'pâtes','dinde',[],[['dinde',500],['chapelure',100],['oeuf',2],['farine',40],['spaghetti',360],['tomates_conc',400],['fromage',60],['huile',40]],
+ ['Sauce : tomates mijotées 15 min avec sel, poivre, origan.','Panure : farine, œuf, chapelure. Fais dorer les escalopes 4 min par face.','Sers avec les spaghetti, la sauce et le fromage.'],
+ 'Crudités à côté.'),
+R('pilaf_poulet','Pilaf de riz au poulet',35,2,'riz','poulet',[],[['riz',300],['poulet',450],['carotte',150],['oignon',1],['bouillon',1],['mais',100],['huile',20]],
+ ['Fais dorer le poulet en dés avec oignon et carotte en petits dés.','Ajoute le riz, nacre-le 2 min, puis 600 ml d\'eau + bouillon.','Couvre, cuis 15 min, ajoute le maïs.'],
+ 'Carotte en petits dés dans le riz.'),
+R('tarte_tomate','Tarte feuilletée tomate-jambon-mozzarella',35,2,'pâte','jambon',['four'],[['pate_feuil',2],['tomate',400],['mozza',250],['jambon',150],['moutarde',20],['salade',1]],
+ ['Four 200 °C. Étale la pâte, tartine-la de moutarde.','Garnis de tomates en rondelles, jambon et mozzarella.','Enfourne 25 min. Sers avec salade.'],
+ 'Tomates cuites et salade à côté.'),
+R('burritos','Burritos au bœuf et au riz',35,2,'wraps','boeuf',[],[['tortilla',8],['hache',400],['riz',200],['mais',150],['fromage',100],['tomates_conc',200],['oignon',1]],
+ ['Cuis le riz. Fais revenir oignon et viande, ajoute les tomates, paprika, cumin.','Garnis les tortillas : riz, viande, maïs, fromage. Roule.','Passe 5 min au four pour faire fondre le fromage.'],
+ 'Chacun garnit son burrito.'),
+R('pates_rose','Pâtes au poulet, sauce tomate-crème',30,2,'pâtes','poulet',[],[['pates',360],['poulet',350],['tomates_conc',200],['creme',150],['oignon',1],['fromage',60]],
+ ['Fais dorer poulet en dés et oignon.','Ajoute tomates et crème, mijote 10 min.','Mélange aux pâtes avec le fromage.'],
+ 'Crudités à côté.'),
+R('gratin_pdt_saucisses','Gratin de pommes de terre aux saucisses',45,2,'pommes de terre','porc',['onepot','four'],[['pdt',1000],['saucisses',6],['creme',200],['lait',200],['fromage',100],['oignon',1]],
+ ['Coupe pommes de terre en rondelles fines, saucisses en rondelles, oignon en lamelles.','Dispose en couches dans le plat, verse crème + lait, sel, poivre, muscade.','Fromage dessus. Four 190 °C pendant 40 min.'],
+ 'Sers avec tomates ou carottes crues.'),
+R('riz_gratine','Riz gratiné au jambon et brocoli',40,3,'riz','jambon',['onepot','four'],[['riz',300],['jambon',150],['brocoli',250],['lait',400],['beurre',30],['farine',30],['fromage',150]],
+ ['Cuis le riz avec le brocoli en petits bouquets les 5 dernières minutes.','Béchamel : beurre + farine + lait.','Mélange tout avec le jambon, fromage dessus, four 200 °C pendant 15 min.'],
+ 'Brocoli en tout petits bouquets noyés dans le fromage.'),
+R('poulet_champi_pdt','Poulet crème-champignons et pommes de terre sautées',40,2,'pommes de terre','poulet',[],[['poulet',500],['champignon',250],['creme',200],['pdt',900],['huile',40],['oignon',1]],
+ ['Pommes de terre en dés : 8 min à l\'eau, puis dorées à la poêle avec l\'huile.','Fais dorer poulet et oignon, ajoute champignons et crème, mijote 10 min.','Sers ensemble.'],
+ 'Champignons fondus dans la crème.'),
+R('frittata_pates','Frittata de pâtes au jambon et fromage',30,3,'pâtes','oeuf',[],[['pates',250],['oeuf',6],['jambon',100],['fromage',100],['courgette',150],['huile',20]],
+ ['Cuis les pâtes. Fais revenir la courgette râpée.','Mélange pâtes, courgette, jambon, œufs battus et fromage.','Cuis à la poêle 6 min par face (retourne avec une assiette).'],
+ 'Courgette râpée cachée dans les œufs.'),
+R('roti_porc','Rôti de porc, pommes de terre et carottes au four',45,2,'pommes de terre','porc',['onepot','four'],[['porc',700],['pdt',1000],['carotte',300],['oignon',1],['huile',30],['moutarde',20]],
+ ['Four 200 °C. Badigeonne le filet de moutarde, sel, poivre, thym.','Pose-le dans un plat avec pommes de terre, carottes, oignon et huile.','Enfourne 40 min, laisse reposer 5 min, tranche.'],
+ 'Carottes rôties au four.'),
+R('croquettes_pdt','Croquettes de pommes de terre au jambon et fromage',40,3,'pommes de terre','jambon',[],[['pdt',900],['jambon',120],['fromage',80],['oeuf',1],['chapelure',80],['huile',40],['salade',1],['tomate',200]],
+ ['Cuis et écrase les pommes de terre. Mélange avec jambon, fromage, œuf.','Forme des croquettes, roule-les dans la chapelure.','Fais-les dorer à la poêle 4 min par face. Sers avec salade et tomates.'],
+ 'Salade et tomates à côté.'),
+R('gratin_courgette_hache','Gratin de courgettes, pommes de terre et bœuf haché',45,2,'pommes de terre','boeuf',['onepot','four'],[['hache',400],['courgette',500],['pdt',700],['lait',300],['creme',100],['fromage',100],['oignon',1]],
+ ['Fais revenir oignon et viande. Coupe pommes de terre et courgettes en rondelles fines.','Dispose en couches avec la viande, verse lait + crème, sel, poivre.','Fromage dessus. Four 190 °C pendant 40 min.'],
+ 'Courgette en rondelles fines, fondante sous le fromage.'),
+R('pates_champi_jambon','Pâtes champignons-jambon à la crème',25,3,'pâtes','jambon',[],[['pates',360],['jambon',150],['champignon',250],['creme',200],['fromage',50]],
+ ['Cuis les pâtes. Fais dorer les champignons émincés.','Ajoute le jambon et la crème, 5 min.','Mélange avec les pâtes et le fromage.'],
+ 'Champignons noyés dans la crème.'),
+R('stoemp_poireaux','Stoemp poireaux et saucisses',45,3,'pommes de terre','porc',[],[['pdt',1000],['poireau',500],['saucisses',8],['beurre',40],['lait',100]],
+ ['Cuis les pommes de terre 15 min, ajoute les poireaux émincés 10 min de plus.','Écrase avec beurre et lait, sel, poivre, muscade.','Fais dorer les saucisses et sers.'],
+ 'Poireaux écrasés avec les pommes de terre.'),
+R('oeufs_cocotte','Œufs cocotte au jambon et mouillettes',25,3,'pain','oeuf',['four'],[['oeuf',8],['creme',200],['jambon',100],['fromage',80],['pain_mie',8],['tomate',200]],
+ ['Four 180 °C. Dans des ramequins : jambon en dés, un peu de crème, un œuf.','Fromage dessus, sel, poivre. Four 10-12 min.','Sers avec des mouillettes de pain de mie grillé et des tomates.'],
+ 'Tomates en quartiers à côté.'),
+R('cake_sale','Cake salé jambon-fromage et salade',45,3,'pain','jambon',['four'],[['farine',250],['oeuf',4],['lait',100],['huile',80],['levure',1],['jambon',150],['fromage',150],['salade',1],['tomate',200]],
+ ['Four 180 °C. Mélange farine, levure, œufs, lait, huile, sel, poivre.','Ajoute jambon en dés et fromage.','Verse dans un moule, enfourne 35 min. Sers avec salade et tomates.'],
+ 'Salade et tomates à côté.'),
+R('blanquette','Blanquette de poulet express et riz',40,2,'riz','poulet',[],[['poulet',500],['champignon',200],['carotte',200],['creme',200],['riz',300],['bouillon',1],['oignon',1],['farine',20]],
+ ['Fais revenir poulet en morceaux, oignon, carottes en petits dés.','Saupoudre de farine, ajoute bouillon et eau, mijote 20 min avec les champignons.','Ajoute la crème, sers avec le riz.'],
+ 'Carottes en petits dés fondues dans la sauce.'),
+R('gnocchi_tomate','Gnocchis gratinés tomate-mozzarella',35,2,'gnocchis','fromage',['onepot','four'],[['gnocchi',800],['tomates_conc',400],['mozza',250],['oignon',1],['huile',10]],
+ ['Fais revenir l\'oignon, ajoute les tomates, mijote 10 min.','Mélange avec les gnocchis crus dans un plat, mozzarella dessus.','Four 200 °C pendant 25 min.'],
+ 'Crudités à côté.'),
+R('bolo_gratin','Pâtes bolognaise gratinées',40,3,'pâtes','boeuf',['onepot','four'],[['pates',340],['hache',400],['tomates_conc',400],['fromage',100],['carotte',100],['oignon',1]],
+ ['Fais revenir oignon, carotte râpée et viande, ajoute les tomates, mijote 15 min.','Mélange avec les pâtes cuites dans un plat.','Fromage dessus, four 200 °C pendant 15 min.'],
+ 'Carotte râpée cachée dans la sauce.'),
+R('friands_saucisse','Friands à la saucisse et salade',35,3,'pâte','porc',['four'],[['pate_feuil',2],['saucisses',6],['moutarde',20],['oeuf',1],['salade',1],['tomate',200]],
+ ['Four 200 °C. Découpe la pâte en rectangles, tartine de moutarde.','Enroule une saucisse dans chaque rectangle, dore à l\'œuf battu.','Enfourne 25 min. Sers avec salade et tomates.'],
+ 'Salade et tomates à côté.'),
+R('boulettes_texmex','Boulettes tex-mex, riz et maïs',40,3,'riz','boeuf',[],[['hache',450],['riz',250],['mais',150],['tomates_conc',300],['poivron',100],['oignon',1],['fromage',80]],
+ ['Mélange viande, oignon haché, paprika, cumin, sel. Forme des boulettes.','Fais-les dorer, ajoute poivron en petits dés et tomates, mijote 12 min.','Sers avec le riz, le maïs et le fromage.'],
+ 'Poivron en petits dés fondu dans la sauce.'),
+R('riz_scampis','Riz crémeux aux scampis',30,1,'riz','poisson',['poisson'],[['riz',300],['scampis',300],['poulet',250],['creme',200],['citron',1],['ail',1],['huile',15]],
+ ['Cuis le riz.','Parents : fais sauter les scampis 3 min avec ail, huile et citron, ajoute la moitié de la crème.','Ados : poulet en dés doré, avec le reste de la crème. Mélange chacun avec le riz.'],
+ 'Crudités à côté.','Ados : poulet à la crème à la place des scampis.'),
+R('poisson_citron','Poisson blanc crème-citron, riz et carottes',35,1,'riz','poisson',['poisson'],[['poisson',300],['dinde',250],['riz',300],['creme',200],['citron',1],['carotte',200],['beurre',20]],
+ ['Cuis le riz. Cuis les carottes en rondelles à la vapeur.','Parents : poêle le poisson au beurre, sauce crème-citron. Ados : escalope de dinde en lamelles à la crème.','Sers avec le riz et les carottes.'],
+ 'Carottes sautées au beurre.','Ados : dinde à la crème à la place du poisson.'),
+R('burger_poulet','Burgers de poulet croustillant et frites',40,2,'pommes de terre','poulet',[],[['pain_burger',4],['poulet',500],['chapelure',60],['oeuf',1],['fromage_tr',4],['salade',1],['tomate',150],['pdt',900],['huile',50]],
+ ['Frites au four (huile, 220 °C, 30 min).','Aplatis le poulet en 4 morceaux, passe dans œuf puis chapelure, dore 5 min par face.','Garnis les pains : salade, tomate, poulet, fromage.'],
+ 'Chacun garnit son burger.'),
+R('poulet_ail','Poulet à l\'ail et pommes de terre sautées',40,2,'pommes de terre','poulet',[],[['poulet',600],['pdt',1000],['ail',3],['huile',50],['citron',1],['tomate',200]],
+ ['Pommes de terre en dés : 8 min à l\'eau, puis dorées à la poêle avec l\'huile.','Fais dorer le poulet en morceaux, ajoute l\'ail écrasé, jus de citron, sel, poivre.','Sers avec les pommes de terre et des tomates.'],
+ 'Tomates en quartiers à côté.'),
+R('dinde_champi_pates','Dinde sauce champignons et pâtes',30,2,'pâtes','dinde',[],[['dinde',500],['champignon',250],['creme',200],['pates',360],['oignon',1],['huile',15]],
+ ['Fais dorer la dinde en lanières avec l\'oignon.','Ajoute champignons et crème, mijote 8 min.','Sers avec les pâtes.'],
+ 'Champignons noyés dans la crème.'),
+R('dinde_poivron_riz','Émincé de dinde aux poivrons et riz',35,2,'riz','dinde',[],[['dinde',500],['poivron',200],['tomates_conc',200],['riz',300],['oignon',1],['huile',20]],
+ ['Fais dorer la dinde en lanières avec l\'oignon.','Ajoute poivron en dés, tomates, paprika. Mijote 15 min.','Sers avec le riz.'],
+ 'Poivron en petits dés très tendre.'),
+R('crepes_salees','Crêpes salées jambon-fromage',40,3,'crêpes','jambon',[],[['farine',250],['oeuf',3],['lait',600],['jambon',200],['fromage',200],['beurre',20],['salade',1],['tomate',200]],
+ ['Pâte : farine, œufs, lait, pincée de sel. Repose 10 min si possible.','Fais cuire les crêpes au beurre.','Garnis de jambon et de fromage, replie, passe 5 min au four. Sers avec salade et tomates.'],
+ 'Salade et tomates à côté.'),
+R('gratin_pates_poulet','Gratin de pâtes au poulet et brocoli',40,2,'pâtes','poulet',['onepot','four'],[['pates',320],['poulet',300],['brocoli',250],['creme',200],['lait',200],['fromage',150]],
+ ['Cuis les pâtes avec le brocoli en petits bouquets. Fais dorer le poulet en dés.','Mélange tout avec crème et lait dans un plat.','Fromage dessus, four 200 °C pendant 15-20 min.'],
+ 'Brocoli en tout petits bouquets noyés dans la crème.'),
+R('boulets_oignons','Boulets aux oignons caramélisés, purée et carottes',45,3,'pommes de terre','boeuf',[],[['hache',500],['oignon',3],['chapelure',40],['oeuf',1],['pdt',900],['lait',100],['beurre',30],['carotte',300]],
+ ['Mélange viande, chapelure, œuf, 1 oignon haché. Forme des boulets.','Fais dorer les boulets, puis fais fondre 2 oignons en lamelles 15 min.','Purée avec lait et beurre, carottes sautées. Sers.'],
+ 'Carottes sautées au beurre.'),
+R('steak_italien','Steaks hachés tomate-mozzarella et pâtes',35,2,'pâtes','boeuf',[],[['hache',500],['tomates_conc',400],['mozza',125],['pates',360],['oignon',1]],
+ ['Forme 4 steaks, poêle 4 min par face.','Ajoute tomates et oignon, mijote 8 min, mozzarella dessus 2 min.','Sers avec les pâtes.'],
+ 'Crudités à côté.'),
+R('flan_courgette','Flan de courgettes et jambon',45,3,'pommes de terre','oeuf',['four'],[['courgette',700],['oeuf',5],['creme',200],['jambon',150],['fromage',100],['pdt',600],['huile',30]],
+ ['Four 180 °C. Râpe les courgettes et presse-les.','Mélange avec œufs battus, crème, jambon, fromage, sel, poivre. Verse dans un plat.','Four 35 min. Sers avec des pommes de terre sautées.'],
+ 'Courgette cachée dans le flan.'),
+R('poulet_parmigiana','Poulet pané tomate-mozzarella et spaghetti',45,2,'pâtes','poulet',['four'],[['poulet',500],['chapelure',100],['oeuf',2],['farine',40],['tomates_conc',400],['mozza',125],['spaghetti',360],['huile',40]],
+ ['Aplatis le poulet en 4 morceaux, panure (farine, œuf, chapelure), dore 4 min par face.','Pose dans un plat, nappe de tomates et mozzarella, four 200 °C 12 min.','Sers avec les spaghetti.'],
+ 'Tomates en salade à côté.'),
+R('saucisses_tomate','Saucisses mijotées tomate et pommes de terre',40,3,'pommes de terre','porc',[],[['saucisses',8],['pdt',900],['tomates_conc',400],['oignon',1],['ail',1],['huile',15]],
+ ['Fais dorer saucisses, oignon et ail.','Ajoute pommes de terre en dés, tomates, 200 ml d\'eau, sel, poivre.','Couvre et mijote 25 min.'],
+ 'Sauce tomate où les légumes disparaissent.')
 ];
 const SOUPS=[
 {id:'s_potiron',name:'Soupe de potiron',fav:1,ing:[['potiron',800],['pdt',200],['oignon',1],['bouillon',2],['creme',100],['beurre',15]]},
@@ -316,6 +436,8 @@ const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').tr
 function defaults(){return{settings:{start:iso(new Date()),days:30,factor:1,soupDay:2},stock:[],banned:[],customRecipes:[],customIng:{},plan:null,checked:{},seed:1,dirty:false}}
 let S=defaults();
 try{const j=localStorage.getItem(LS);if(j){S=Object.assign(defaults(),JSON.parse(j));S.settings=Object.assign(defaults().settings,S.settings)}}catch(e){}
+const KEYLS='menusDuSoir.spoonKey';
+function getKey(){try{return localStorage.getItem(KEYLS)||''}catch(e){return ''}}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 
 const getIng=id=>ING[id]||S.customIng[id];
@@ -528,6 +650,9 @@ function viewReglages(){const st=S.settings;
  <div><label>Quantités</label><select id="rgFac">${[1,1.25,1.5].map(f=>`<option value="${f}" ${f==st.factor?'selected':''}>× ${f}${f==1?' (normal)':f==1.25?' (gros appétits)':' (très gros appétits)'}</option>`).join('')}</select></div>
  </div><p class="mut">Après un changement, régénère le menu. Règles appliquées : dimanche pizza (parents) + quiche (ados) hors courses · 1 soupe par semaine · 3 repas one-pot four maximum par semaine · poisson/scampis 1 fois max par semaine avec alternative pour les ados · semoule uniquement en couscous · jamais le même plat à moins de 15 jours d'écart.</p>
  <button class="btn p" data-act="saveSet">Enregistrer et régénérer</button></div>
+ <h2>Clé Spoonacular</h2><div class="card"><div class="row"><div style="flex:1;min-width:220px"><label>Clé API</label><input type="password" id="spKey" value="${esc(getKey())}" placeholder="Colle ta clé ici" autocomplete="off" style="width:100%"></div>
+ <div><label>&nbsp;</label><button class="btn p" data-act="saveKey">Enregistrer</button></div><div><label>&nbsp;</label><button class="btn d" data-act="delKey">Effacer</button></div></div>
+ <p class="mut">${getKey()?'✅ Une clé est enregistrée.':'Aucune clé enregistrée.'} La clé reste uniquement dans ce navigateur : elle n'est pas dans le fichier de l'appli ni dans la sauvegarde exportée. Elle n'est pas encore utilisée par l'appli.</p></div>
  <h2>Sauvegarde</h2><div class="card"><p class="mut">Tout est enregistré dans ce navigateur uniquement. Fais une copie de temps en temps.</p><div class="row">
  <button class="btn" data-act="export">💾 Exporter</button><label class="btn" style="margin:0">📂 Importer<input type="file" id="imp" accept=".json" style="display:none"></label>
  <button class="btn d" data-act="reset">🗑️ Tout effacer</button></div></div>`;
@@ -640,8 +765,10 @@ document.addEventListener('click',e=>{
  case'delRec':if(!confirm('Supprimer cette recette ?'))return;S.customRecipes=S.customRecipes.filter(r=>r.id!==id);refreshRec();fixMissing();save();render();return;
  case'saveSet':{const st=S.settings;st.start=$('#rgStart').value||st.start;st.days=Math.min(31,Math.max(7,+$('#rgDays').value||30));st.soupDay=+$('#rgSoup').value;st.factor=+$('#rgFac').value;
   S.plan=(S.plan||[]).filter(d=>d.locked&&d.date>=st.start&&d.date<=addDays(st.start,st.days-1));generate();tab='menu';render();toast('Menu régénéré ✔');return}
+ case'saveKey':{const v=$('#spKey').value.trim();try{if(v)localStorage.setItem(KEYLS,v);else localStorage.removeItem(KEYLS)}catch(x){toast('Impossible d\'enregistrer la clé');return}render();toast(v?'Clé enregistrée ✔':'Clé effacée');return}
+ case'delKey':try{localStorage.removeItem(KEYLS)}catch(x){}render();toast('Clé effacée');return;
  case'export':{const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a2.download='menus-du-soir-sauvegarde.json';a2.click();return}
- case'reset':if(confirm('Tout effacer (réserves, menu, recettes ajoutées) ?')){S=defaults();refreshRec();save();render()}return;
+ case'reset':if(confirm('Tout effacer (réserves, menu, recettes ajoutées) ? La clé Spoonacular est conservée.')){S=defaults();refreshRec();save();render()}return;
  }
 });
 document.addEventListener('change',e=>{
