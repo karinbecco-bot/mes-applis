@@ -1049,7 +1049,7 @@ function dayCard(d,i){
  <div class="row noprint" style="margin-top:8px">
  ${d.rid?`<button class="btn s" data-act="view" data-id="${d.rid}">📖 Recette</button>`:''}
  <button class="btn s p" data-act="chg" data-i="${i}">Changer</button>
- ${d.rid?`<button class="btn s d" data-act="dislike" data-i="${i}" title="Ne plus jamais proposer ce plat">👎</button>`:''}
+ ${d.rid?`<button class="btn s d" data-act="dislike" data-i="${i}" title="Supprimer ce plat : ne plus jamais le proposer">👎</button>`:''}
  <button class="btn s" data-act="lock" data-i="${i}" title="Garder ce jour">${d.locked?'🔒':'🔓'}</button></div></div>`;
 }
 
@@ -1119,12 +1119,14 @@ function useModal(i){
  :`<p>Aucune recette ne contient cet aliment. Ajoute la tienne ou importe-en une.</p><div class="row"><button class="btn p" data-act="newRec">➕ Ajouter une recette</button><button class="btn" data-act="spModal">🔎 Spoonacular</button></div>`));
 }
 function placeModal(id){
- const r=rec(id);if(!r)return;
- if(!S.plan||!S.plan.length){openModal(`<div class="row"><h3 style="flex:1">Placer « ${esc(r.name)} »</h3><button class="btn s" data-act="close">✕</button></div><p>Génère d'abord un menu (onglet Menu), puis reviens la placer.</p>`);return}
- openModal(`<div class="row"><h3 style="flex:1">Placer « ${esc(r.name)} » quel soir ?</h3><button class="btn s" data-act="close">✕</button></div>
- <p class="mut">Le repas choisi sera remplacé. Les jours 🔒 sont exclus.</p>`+
- S.plan.map((d,i)=>{if(d.locked)return'';const cur=d.sun!=null?'🍕 Pizza + quiche':(d.rid&&rec(d.rid)?rec(d.rid).name:'—');
-  return`<div class="pick" data-act="setRec" data-i="${i}" data-id="${id}"><div style="flex:1"><b>${longDate(d.date)}</b><div class="mut">remplace : ${esc(cur)}</div></div></div>`}).join(''));
+ const r=rec(id);if(!r)return;const soup=r.type==='soupe';
+ const head=`<div class="row"><h3 style="flex:1">${soup?'Mettre':'Placer'} « ${esc(r.name)} » quel jour ?</h3><button class="btn s" data-act="close">✕</button></div>`;
+ if(!S.plan||!S.plan.length){openModal(head+`<p>Génère d'abord un menu (onglet Menu), puis reviens l'ajouter.</p>`);return}
+ openModal(head+`<p class="mut">${soup?'La soupe de ce jour sera remplacée (ou ajoutée si le jour n\'en a pas).':'Le repas de ce jour sera remplacé. Les jours 🔒 sont exclus.'}</p>`+
+  S.plan.map((d,i)=>{
+   if(!soup&&d.locked)return'';
+   const cur=soup?(d.soup&&rec(d.soup)?'soupe : '+rec(d.soup).name:'pas de soupe'):(d.sun!=null?'🍕 Pizza + quiche':(d.rid&&rec(d.rid)?rec(d.rid).name:'—'));
+   return`<div class="pick" data-act="${soup?'setSoup':'setRec'}" data-i="${i}" data-id="${id}"><div style="flex:1"><b>${longDate(d.date)}</b><div class="mut">${soup?'':'remplace : '}${esc(cur)}</div></div></div>`}).join(''));
 }
 function syncUnit(){
  const sel=$('#stUnit'),name=$('#stName');if(!sel)return;
@@ -1135,14 +1137,14 @@ function syncUnit(){
 
 function viewRecettes(){
  const fl={tous:()=>true,four:r=>r.tags.includes('onepot'),poisson:r=>r.tags.includes('poisson'),rapide:r=>r.t<=30,soupe:r=>r.type==='soupe',moi:r=>r.custom,exclu:r=>S.banned.includes(r.id)};
- const all=[...dinners(),...soups()].filter(fl[recFilter]);
+ const all=[...dinners(),...soups()].filter(r=>recFilter==='exclu'?S.banned.includes(r.id):(!S.banned.includes(r.id)&&fl[recFilter](r)));
  let h=`<div class="row noprint"><button class="btn p" data-act="newRec">➕ Ajouter ma recette</button><button class="btn g" data-act="spModal">🔎 Chercher / importer (Spoonacular)</button></div><div class="chips" style="margin:10px 0">`+
- [['tous','Toutes'],['four','One-pot four'],['poisson','Poisson'],['rapide','≤ 30 min'],['soupe','Soupes'],['moi','Les miennes'],['exclu','👎 Exclues']].map(([k,l])=>`<button class="btn s ${recFilter===k?'p':''}" data-act="filt" data-id="${k}">${l}</button>`).join('')+'</div>';
- h+=`<p class="mut">${all.length} recette(s). Pas de saumon ni de légumineuses (ni soja) dans les recettes proposées.</p><div class="grid">`+
+ [['tous','Toutes'],['four','One-pot four'],['poisson','Poisson'],['rapide','≤ 30 min'],['soupe','Soupes'],['moi','Les miennes'],['exclu','🗑️ Supprimées']].map(([k,l])=>`<button class="btn s ${recFilter===k?'p':''}" data-act="filt" data-id="${k}">${l}</button>`).join('')+'</div>';
+ h+=`<p class="mut">${all.length} recette(s). Pas de saumon ni de légumineuses (ni soja) dans les recettes proposées. Une recette supprimée disparaît de la liste et du menu : tu peux la remettre dans « Supprimées ».</p><div class="grid">`+
  all.map(r=>{const b=S.banned.includes(r.id);return`<div class="card"><h3>${esc(r.name)}</h3><span class="badge">⏱ ${r.t} min</span><span class="badge">${r.type==='soupe'?'Soupe':'Éco '+stars(r.eco||2)}</span>${r.custom?'<span class="badge f">à moi</span>':''}${S.edits[r.id]?'<span class="badge f">modifiée</span>':''}
- <div class="row" style="margin-top:8px"><button class="btn s" data-act="view" data-id="${r.id}">Voir</button><button class="btn s" data-act="editRec" data-id="${r.id}">✏️ Modifier</button>
- <button class="btn s ${b?'g':'d'}" data-act="ban" data-id="${r.id}">${b?'Remettre':'👎 Je n\'aime pas'}</button>
- ${r.custom?`<button class="btn s d" data-act="delRec" data-id="${r.id}">Supprimer</button>`:''}</div></div>`}).join('')+'</div>';
+ <div class="row" style="margin-top:8px"><button class="btn s p" data-act="placeSel" data-id="${r.id}">📅 Au menu</button><button class="btn s" data-act="view" data-id="${r.id}">Voir</button><button class="btn s" data-act="editRec" data-id="${r.id}">✏️ Modifier</button>
+ ${b?`<button class="btn s g" data-act="ban" data-id="${r.id}">↩️ Remettre</button>`:(r.custom?'':`<button class="btn s d" data-act="ban" data-id="${r.id}">🗑️ Supprimer</button>`)}
+ ${r.custom?`<button class="btn s d" data-act="delRec" data-id="${r.id}">🗑️ Supprimer${b?' définitivement':''}</button>`:''}</div></div>`}).join('')+'</div>';
  return h;
 }
 
@@ -1165,7 +1167,7 @@ function viewReglages(){const st=S.settings;
 /* ---- modales ---- */
 function viewRecipe(id){
  const r=rec(id);if(!r)return;const F=+S.settings.factor||1;
- openModal(`<div class="row"><h3 style="flex:1">${esc(r.name)}</h3><button class="btn s p" data-act="editRec" data-id="${r.id}">✏️ Modifier</button><button class="btn s" data-act="close">✕</button></div>
+ openModal(`<div class="row"><h3 style="flex:1">${esc(r.name)}</h3><button class="btn s g" data-act="placeSel" data-id="${r.id}">📅 Au menu</button><button class="btn s p" data-act="editRec" data-id="${r.id}">✏️ Modifier</button><button class="btn s" data-act="close">✕</button></div>
  ${S.edits[r.id]?'<span class="badge f">modifiée</span>':''}<span class="badge">⏱ ${r.t} min</span><span class="badge">pour 4 (2 adultes + 2 ados)</span>
  <h2>Ingrédients</h2><ul>${r.ing.map(([i,q])=>{const g=getIng(i);return g?`<li>${fmtQty(Math.round(q*F*100)/100,g[1])} ${esc(g[0])}</li>`:''}).join('')}</ul>
  ${r.alt?`<div class="alt" style="background:#e0f2fe;padding:8px;border-radius:8px">👦 ${esc(r.alt)}</div>`:''}
@@ -1352,6 +1354,14 @@ function saveRec(){
  S.customRecipes.push(Object.assign({id:'c_'+Date.now(),type:$('#fmType').value,eco:2,base:'autre',prot:'x_'+Date.now(),tags:[],custom:true,src:curSrc},f));
  refreshRec();save();closeModal();toast('Recette ajoutée : tu peux la choisir avec « Changer »');render();
 }
+function dropFromPlan(id){
+ if(!S.plan)return 0;let n=0;const rnd=rng(Date.now()%99999);
+ S.plan.forEach((d,i)=>{
+  if(d.rid===id){d.rid=pickRecipe(buildCtx(S.plan,i,d.date),rnd);n++}
+  if(d.soup===id){d.soup=pickSoup(buildCtx(S.plan,i,d.date,true),rnd);n++}
+ });
+ return n;
+}
 function fixMissing(){
  if(!S.plan)return;const rnd=rng(Date.now()%99999);
  S.plan.forEach((d,i)=>{
@@ -1373,13 +1383,13 @@ document.addEventListener('click',e=>{
  case'view':viewRecipe(id);return;
  case'chg':changeModal(i);return;
  case'chgsoup':soupModal(i);return;
- case'setRec':P[i].rid=id;P[i].sun=null;save();closeModal();render();toast('Repas changé : liste de courses mise à jour');return;
+ case'setRec':P[i].rid=id;P[i].sun=null;save();closeModal();render();toast('Ajouté au '+longDate(P[i].date)+' : liste de courses mise à jour');return;
  case'setSun':P[i].rid=null;P[i].sun=0;save();closeModal();render();return;
- case'setSoup':P[i].soup=id;save();closeModal();render();return;
+ case'setSoup':P[i].soup=id;save();closeModal();render();toast('Soupe ajoutée au '+longDate(P[i].date));return;
  case'rand':{const l=rankDinners(buildCtx(P,i,P[i].date),rng(Date.now()%100000),true).filter(x=>x.r.id!==P[i].rid);if(l.length){P[i].rid=l[Math.floor(Math.random()*Math.min(5,l.length))].r.id;P[i].sun=null;save();closeModal();render()}return}
  case'dislike':{const r=rec(P[i].rid);if(!confirm('Ne plus jamais proposer « '+r.name+' » ?'))return;
   if(!S.banned.includes(r.id))S.banned.push(r.id);
-  P[i].rid=pickRecipe(buildCtx(P,i,P[i].date),rng(Date.now()%100000));save();render();toast('Remplacé par : '+rec(P[i].rid).name);return}
+  P[i].rid=pickRecipe(buildCtx(P,i,P[i].date),rng(Date.now()%100000));dropFromPlan(r.id);save();render();toast('Remplacé par : '+rec(P[i].rid).name);return}
  case'lock':P[i].locked=!P[i].locked;save();render();return;
  case'chk':return;
  case'uncheck':S.checked={};save();render();return;
@@ -1396,7 +1406,10 @@ document.addEventListener('click',e=>{
  case'stDel':S.stock.splice(i,1);S.dirty=!!(S.plan&&S.plan.length);save();render();return;
  case'stStar':S.stock[i].urgent=!S.stock[i].urgent;S.dirty=!!(S.plan&&S.plan.length);save();render();return;
  case'filt':recFilter=id;render();return;
- case'ban':{const k=S.banned.indexOf(id);if(k>=0)S.banned.splice(k,1);else S.banned.push(id);save();render();toast(k>=0?'Recette remise dans les propositions':'Elle ne sera plus proposée (les jours déjà planifiés ne changent pas)');return}
+ case'ban':{const k=S.banned.indexOf(id);
+  if(k>=0){S.banned.splice(k,1);save();render();toast('Recette remise dans la liste');return}
+  const r=rec(id);if(!confirm('Supprimer « '+(r?r.name:'cette recette')+' » ? Elle sera retirée du menu et ne sera plus proposée. Tu pourras la remettre dans « Supprimées ».'))return;
+  S.banned.push(id);const n=dropFromPlan(id);save();render();toast('Recette supprimée'+(n?' : remplacée dans le menu, liste de courses mise à jour':''));return}
  case'useRec':useModal(i);return;
  case'placeSel':placeModal(id);return;
  case'editRec':editRecipe(id);return;
