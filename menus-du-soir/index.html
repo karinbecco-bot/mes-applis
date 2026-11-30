@@ -1029,6 +1029,7 @@ function viewMenu(){
  if(S.dirty)h+=`<div class="banner noprint">🥫 Tes réserves ont changé. <button class="btn s p" data-act="gen">Régénérer le menu pour les utiliser</button></div>`;
  const rows=shopping(),usedN=rows.filter(r=>r.used>0).length;
  h+=`<p class="mut">${p.length} soirs · ${S.stock.length?usedN+' ingrédient(s) de tes réserves utilisé(s)':'aucune réserve enregistrée'} · quantités pour ${S.settings.factor==1?'4 personnes':'4 personnes × '+S.settings.factor}</p>`;
+ const lo=leftovers();if(lo.length)h+=`<div class="banner noprint">🥫 ${lo.length} aliment(s) de tes réserves ne sont pas (tout à fait) utilisés : ${lo.slice(0,4).map(x=>esc(x.g[0])).join(', ')}${lo.length>4?'…':''}. <button class="btn s" data-act="tab" data-id="reserves">Voir « À écouler »</button></div>`;
  let wk='';
  p.forEach((d,i)=>{const k=weekKey(d.date);if(k!==wk){if(wk)h+='</div>';wk=k;h+=`<h2>Semaine du ${longDate(k)}</h2><div class="grid">`}h+=dayCard(d,i)});
  return h+'</div>';
@@ -1080,11 +1081,50 @@ function viewReserves(){
  <div><label>&nbsp;</label><button class="btn p" data-act="stAdd">Ajouter</button></div></div>
  <p class="mut">Les aliments qui ne sont pas dans la liste sont ajoutés comme nouveaux (utilisables dans tes propres recettes). Le menu les utilise en priorité, surtout les ⭐.</p></div>`;
  if(!S.stock.length)return h+'<p class="mut">Aucune réserve pour l\'instant.</p>';
+ h+=leftCard();
  h+=`<h2>Ce qu'il me reste</h2><div class="card"><table><tr><th>Aliment</th><th>Quantité</th><th>Dans le menu</th><th></th></tr>`+
  S.stock.map((s,i)=>{const g=getIng(s.id);if(!g)return'';const u=used[s.id]||0;
   return`<tr><td>${s.urgent?'⭐ ':''}${esc(g[0])}</td><td>${fmtQty(s.q,g[1])}</td><td>${S.plan?(u>0?'<span style="color:var(--ok)">✔ '+fmtQty(u,g[1])+' utilisé</span>':'<span class="mut">pas utilisé</span>'):'—'}</td>
-  <td class="row" style="flex-wrap:nowrap"><button class="btn s" data-act="stStar" data-i="${i}">⭐</button><button class="btn s d" data-act="stDel" data-i="${i}">✕</button></td></tr>`}).join('')+'</table></div>';
+  <td class="row" style="flex-wrap:nowrap"><button class="btn s" data-act="useRec" data-i="${i}" title="Recettes avec cet aliment">🍽️</button><button class="btn s" data-act="stStar" data-i="${i}">⭐</button><button class="btn s d" data-act="stDel" data-i="${i}">✕</button></td></tr>`}).join('')+'</table></div>';
  return h;
+}
+/* ---- écouler les réserves ---- */
+function leftovers(){
+ if(!S.plan||!S.plan.length)return[];
+ const u={};shopping().forEach(r=>u[r.id]=r.used);
+ return S.stock.map((s,i)=>{const g=getIng(s.id);if(!g)return null;const left=s.q-(u[s.id]||0);
+  return left>0&&left>s.q*0.05?{i,id:s.id,g,left,urgent:s.urgent}:null}).filter(Boolean);
+}
+function useList(id){
+ const ctx0={stock:{}};S.stock.forEach(x=>ctx0.stock[x.id]={q:x.q,urgent:x.urgent});
+ return dinners().filter(r=>!S.banned.includes(r.id)&&r.ing.some(x=>x[0]===id))
+  .map(r=>({r,v:stockScore(r,ctx0)+(r.eco||2)*0.4})).sort((a,b)=>b.v-a.v).map(x=>x.r);
+}
+function leftCard(){
+ if(!S.plan||!S.plan.length)return`<div class="banner" style="margin-top:12px">Génère le menu pour voir ce qu'il reste à écouler.</div>`;
+ const lo=leftovers();
+ if(!lo.length)return`<div class="card" style="margin-top:12px">✅ Tout ce qui est en réserve est utilisé dans le menu.</div>`;
+ return`<h2>À écouler</h2><div class="card">`+lo.map(x=>{
+  const l=useList(x.id),b=l[0];
+  return`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${x.urgent?'⭐ ':''}${esc(x.g[0])}</b> : il reste ${fmtQty(x.left,x.g[1])} non utilisé(s) dans le menu<br>`+
+  (b?`<span class="mut">Idée : ${esc(b.name)} (${l.length} recette(s) utilisent cet aliment)</span><div class="row" style="margin-top:6px"><button class="btn s p" data-act="placeSel" data-id="${b.id}">Placer cette recette</button><button class="btn s" data-act="useRec" data-i="${x.i}">Autres recettes</button></div>`
+  :`<span class="mut">Aucune recette ne contient cet aliment.</span><div class="row" style="margin-top:6px"><button class="btn s" data-act="newRec">➕ Ajouter une recette</button><button class="btn s" data-act="spModal">🔎 Chercher sur Spoonacular</button></div>`)+`</div>`}).join('')+`</div>`;
+}
+function useModal(i){
+ const s=S.stock[i],g=s&&getIng(s.id);if(!g)return;const F=+S.settings.factor||1,l=useList(s.id);
+ openModal(`<div class="row"><h3 style="flex:1">Recettes avec ${esc(g[0])}</h3><button class="btn s" data-act="close">✕</button></div>
+ <p class="mut">En réserve : ${fmtQty(s.q,g[1])}${s.urgent?' · ⭐ à finir vite':''}</p>`+
+ (l.length?l.map(r=>{const q=r.ing.find(x=>x[0]===s.id)[1]*F;return`<div class="pick" style="cursor:default"><div style="flex:1"><b>${esc(r.name)}</b><div class="mut">⏱ ${r.t} min · utilise ${fmtQty(q,g[1])}${q>=s.q?' (toute ta réserve)':''}</div></div>
+  <button class="btn s" data-act="view" data-id="${r.id}">Voir</button><button class="btn s p" data-act="placeSel" data-id="${r.id}">Placer</button></div>`}).join('')
+ :`<p>Aucune recette ne contient cet aliment. Ajoute la tienne ou importe-en une.</p><div class="row"><button class="btn p" data-act="newRec">➕ Ajouter une recette</button><button class="btn" data-act="spModal">🔎 Spoonacular</button></div>`));
+}
+function placeModal(id){
+ const r=rec(id);if(!r)return;
+ if(!S.plan||!S.plan.length){openModal(`<div class="row"><h3 style="flex:1">Placer « ${esc(r.name)} »</h3><button class="btn s" data-act="close">✕</button></div><p>Génère d'abord un menu (onglet Menu), puis reviens la placer.</p>`);return}
+ openModal(`<div class="row"><h3 style="flex:1">Placer « ${esc(r.name)} » quel soir ?</h3><button class="btn s" data-act="close">✕</button></div>
+ <p class="mut">Le repas choisi sera remplacé. Les jours 🔒 sont exclus.</p>`+
+ S.plan.map((d,i)=>{if(d.locked)return'';const cur=d.sun!=null?'🍕 Pizza + quiche':(d.rid&&rec(d.rid)?rec(d.rid).name:'—');
+  return`<div class="pick" data-act="setRec" data-i="${i}" data-id="${id}"><div style="flex:1"><b>${longDate(d.date)}</b><div class="mut">remplace : ${esc(cur)}</div></div></div>`}).join(''));
 }
 function syncUnit(){
  const sel=$('#stUnit'),name=$('#stName');if(!sel)return;
@@ -1342,6 +1382,8 @@ document.addEventListener('click',e=>{
  case'stStar':S.stock[i].urgent=!S.stock[i].urgent;S.dirty=!!(S.plan&&S.plan.length);save();render();return;
  case'filt':recFilter=id;render();return;
  case'ban':{const k=S.banned.indexOf(id);if(k>=0)S.banned.splice(k,1);else S.banned.push(id);save();render();toast(k>=0?'Recette remise dans les propositions':'Elle ne sera plus proposée (les jours déjà planifiés ne changent pas)');return}
+ case'useRec':useModal(i);return;
+ case'placeSel':placeModal(id);return;
  case'newRec':recForm();return;
  case'spModal':spModal();return;
  case'spSearch':spSearch();return;
