@@ -896,7 +896,7 @@ const weekKey=s=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
 
-function defaults(){return{settings:{start:iso(new Date()),days:30,factor:1,soupDay:2},stock:[],banned:[],customRecipes:[],customIng:{},plan:null,checked:{},seed:1,dirty:false}}
+function defaults(){return{settings:{start:iso(new Date()),days:30,factor:1,soupDay:2},stock:[],banned:[],customRecipes:[],customIng:{},edits:{},plan:null,checked:{},seed:1,dirty:false}}
 let S=defaults();
 try{const j=localStorage.getItem(LS);if(j){S=Object.assign(defaults(),JSON.parse(j));S.settings=Object.assign(defaults().settings,S.settings)}}catch(e){}
 const KEYLS='menusDuSoir.spoonKey';
@@ -905,11 +905,11 @@ function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 
 const getIng=id=>ING[id]||S.customIng[id];
 let RM={};
-function refreshRec(){RM={};[...RECIPES,...SOUPS,...S.customRecipes].forEach(r=>RM[r.id]=r)}
+function refreshRec(){RM={};[...RECIPES,...SOUPS,...S.customRecipes].forEach(r=>RM[r.id]=r);Object.keys(S.edits||{}).forEach(id=>{if(RM[id])RM[id]=Object.assign({},RM[id],S.edits[id])})}
 refreshRec();
 const rec=id=>RM[id];
-const dinners=()=>[...RECIPES,...S.customRecipes.filter(r=>r.type==='plat')];
-const soups=()=>[...SOUPS,...S.customRecipes.filter(r=>r.type==='soupe')];
+const dinners=()=>[...RECIPES,...S.customRecipes.filter(r=>r.type==='plat')].map(r=>RM[r.id]||r);
+const soups=()=>[...SOUPS,...S.customRecipes.filter(r=>r.type==='soupe')].map(r=>RM[r.id]||r);
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 function allIngNames(){const o=[];for(const id in ING)o.push([id,ING[id][0]]);for(const id in S.customIng)o.push([id,S.customIng[id][0]]);return o}
@@ -1139,8 +1139,8 @@ function viewRecettes(){
  let h=`<div class="row noprint"><button class="btn p" data-act="newRec">➕ Ajouter ma recette</button><button class="btn g" data-act="spModal">🔎 Chercher / importer (Spoonacular)</button></div><div class="chips" style="margin:10px 0">`+
  [['tous','Toutes'],['four','One-pot four'],['poisson','Poisson'],['rapide','≤ 30 min'],['soupe','Soupes'],['moi','Les miennes'],['exclu','👎 Exclues']].map(([k,l])=>`<button class="btn s ${recFilter===k?'p':''}" data-act="filt" data-id="${k}">${l}</button>`).join('')+'</div>';
  h+=`<p class="mut">${all.length} recette(s). Pas de saumon ni de légumineuses (ni soja) dans les recettes proposées.</p><div class="grid">`+
- all.map(r=>{const b=S.banned.includes(r.id);return`<div class="card"><h3>${esc(r.name)}</h3><span class="badge">⏱ ${r.t} min</span><span class="badge">${r.type==='soupe'?'Soupe':'Éco '+stars(r.eco||2)}</span>${r.custom?'<span class="badge f">à moi</span>':''}
- <div class="row" style="margin-top:8px"><button class="btn s" data-act="view" data-id="${r.id}">Voir</button>
+ all.map(r=>{const b=S.banned.includes(r.id);return`<div class="card"><h3>${esc(r.name)}</h3><span class="badge">⏱ ${r.t} min</span><span class="badge">${r.type==='soupe'?'Soupe':'Éco '+stars(r.eco||2)}</span>${r.custom?'<span class="badge f">à moi</span>':''}${S.edits[r.id]?'<span class="badge f">modifiée</span>':''}
+ <div class="row" style="margin-top:8px"><button class="btn s" data-act="view" data-id="${r.id}">Voir</button><button class="btn s" data-act="editRec" data-id="${r.id}">✏️ Modifier</button>
  <button class="btn s ${b?'g':'d'}" data-act="ban" data-id="${r.id}">${b?'Remettre':'👎 Je n\'aime pas'}</button>
  ${r.custom?`<button class="btn s d" data-act="delRec" data-id="${r.id}">Supprimer</button>`:''}</div></div>`}).join('')+'</div>';
  return h;
@@ -1165,8 +1165,8 @@ function viewReglages(){const st=S.settings;
 /* ---- modales ---- */
 function viewRecipe(id){
  const r=rec(id);if(!r)return;const F=+S.settings.factor||1;
- openModal(`<div class="row"><h3 style="flex:1">${esc(r.name)}</h3><button class="btn s" data-act="close">✕</button></div>
- <span class="badge">⏱ ${r.t} min</span><span class="badge">pour 4 (2 adultes + 2 ados)</span>
+ openModal(`<div class="row"><h3 style="flex:1">${esc(r.name)}</h3><button class="btn s p" data-act="editRec" data-id="${r.id}">✏️ Modifier</button><button class="btn s" data-act="close">✕</button></div>
+ ${S.edits[r.id]?'<span class="badge f">modifiée</span>':''}<span class="badge">⏱ ${r.t} min</span><span class="badge">pour 4 (2 adultes + 2 ados)</span>
  <h2>Ingrédients</h2><ul>${r.ing.map(([i,q])=>{const g=getIng(i);return g?`<li>${fmtQty(Math.round(q*F*100)/100,g[1])} ${esc(g[0])}</li>`:''}).join('')}</ul>
  ${r.alt?`<div class="alt" style="background:#e0f2fe;padding:8px;border-radius:8px">👦 ${esc(r.alt)}</div>`:''}
  <h2>Préparation</h2><ol>${(r.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
@@ -1302,22 +1302,32 @@ async function spImport(){
  }catch(e){m.innerHTML='<div class="banner">'+esc(e.message)+'</div>'}
 }
 /* ---- formulaire de recette (manuel ou pré-rempli) ---- */
-let curSrc='';
+let curSrc='',curEdit=null;
 const UL={g:'g',ml:'ml',p:'pièce(s)'};
-function recForm(pf){
- pf=pf||{};curSrc=pf.src||'';
- openModal(`<div class="row"><h3 style="flex:1">${pf.rows?'Relire la recette importée':'Ajouter ma recette'}</h3><button class="btn s" data-act="close">✕</button></div>
+function recForm(pf,editId){
+ pf=pf||{};curSrc=pf.src||'';curEdit=editId||null;
+ openModal(`<div class="row"><h3 style="flex:1">${editId?'Modifier la recette':(pf.rows?'Relire la recette importée':'Ajouter ma recette')}</h3><button class="btn s" data-act="close">✕</button></div>
  ${pf.note?`<div class="banner">${pf.note}</div>`:''}
  <label>Nom</label><input id="fmName" style="width:100%" value="${esc(pf.name||'')}"><div class="row" style="margin-top:8px">
  <div><label>Type</label><select id="fmType"><option value="plat">Repas du soir</option><option value="soupe">Soupe</option></select></div>
  <div><label>Temps (min)</label><input id="fmT" type="number" value="${pf.t||30}" style="width:80px"></div></div>
  <h2>Ingrédients (pour 4 personnes)</h2><div id="fmIng"></div><button class="btn s" data-act="addRow">+ ingrédient</button>
  <h2>Préparation (une étape par ligne)</h2><textarea id="fmSteps" rows="5" style="width:100%">${esc((pf.steps||[]).join('\n'))}</textarea>
- <div class="row" style="margin-top:10px"><button class="btn p" data-act="saveRec">Enregistrer</button></div>`);
+ <label style="margin-top:8px">🥦 Astuce légumes pour les ados (facultatif)</label><input id="fmVeg" style="width:100%" value="${esc(pf.veg||'')}">
+ <label style="margin-top:8px">👦 Alternative pour les ados, ex. poisson (facultatif)</label><input id="fmAlt" style="width:100%" value="${esc(pf.alt||'')}">
+ <div class="row" style="margin-top:12px"><button class="btn p" data-act="saveRec">Enregistrer</button>${editId&&S.edits[editId]?`<button class="btn d" data-act="resetRec" data-id="${editId}">↩️ Rétablir l'original</button>`:''}</div>`);
+ $('#fmType').value=pf.type||'plat';
+ if(editId&&rec(editId)&&!rec(editId).custom)$('#fmType').disabled=true;
  if(pf.rows&&pf.rows.length)pf.rows.forEach(addRow);else{addRow();addRow();addRow()}
 }
+function editRecipe(id){
+ const r=rec(id);if(!r)return;
+ recForm({name:r.name,type:r.type,t:r.t,steps:r.steps||[],veg:r.veg||'',alt:r.alt||'',src:r.src||'',
+  rows:r.ing.map(([i,q])=>{const g=getIng(i);return g?{n:g[0],q:Math.round(q*100)/100,u:g[1]}:null}).filter(Boolean),
+  note:r.custom?'Les changements se répercutent tout de suite dans le menu et la liste de courses.':'Tu modifies une recette proposée : l\'original est gardé, tu pourras le rétablir. Les changements se répercutent tout de suite dans le menu et la liste de courses.'},id);
+}
 function addRow(r){r=(r&&r.n!==undefined)?r:null;const d=document.createElement('div');d.className='row fmRow';d.style.marginBottom='6px';
- d.innerHTML=`<input class="fi" list="ingList" placeholder="Ingrédient" style="flex:2;min-width:140px"><input class="fq" type="number" min="0" step="any" placeholder="Qté" style="width:80px"><select class="fu"><option>g</option><option>kg</option><option>ml</option><option>L</option><option>pièce(s)</option></select>`;
+ d.innerHTML=`<input class="fi" list="ingList" placeholder="Ingrédient" style="flex:2;min-width:140px"><input class="fq" type="number" min="0" step="any" placeholder="Qté" style="width:80px"><select class="fu"><option>g</option><option>kg</option><option>ml</option><option>L</option><option>pièce(s)</option></select><button class="btn s d" type="button" data-act="delRow" title="Retirer">✕</button>`;
  $('#fmIng').appendChild(d);
  if(r){d.querySelector('.fi').value=r.n;d.querySelector('.fq').value=r.q;d.querySelector('.fu').value=UL[r.u]}}
 function saveRec(){
@@ -1330,11 +1340,16 @@ function saveRec(){
   let id=findIng(n);
   if(id){const cu=getIng(id)[1];if(cu!==base){toast('« '+getIng(id)[0]+' » se compte en '+UL[cu]+' : change l\'unité');return}}
   else{id='x_'+norm(n).replace(/[^a-z0-9]+/g,'_');if(!S.customIng[id])S.customIng[id]=[n,base,7]}
-  ing.push([id,q*mult]);
+  const ex=ing.find(x=>x[0]===id);if(ex)ex[1]+=q*mult;else ing.push([id,q*mult]);
  }
  if(!ing.length){toast('Ajoute au moins un ingrédient avec sa quantité');return}
- S.customRecipes.push({id:'c_'+Date.now(),name,type:$('#fmType').value,t:+$('#fmT').value||30,eco:2,base:'autre',prot:'x_'+Date.now(),tags:[],ing,
-  steps:$('#fmSteps').value.split('\n').map(s=>s.trim()).filter(Boolean),veg:'',custom:true,src:curSrc});
+ const f={name,t:+$('#fmT').value||30,ing,steps:$('#fmSteps').value.split('\n').map(x=>x.trim()).filter(Boolean),veg:$('#fmVeg').value.trim(),alt:$('#fmAlt').value.trim()};
+ if(curEdit){
+  const c=S.customRecipes.find(r=>r.id===curEdit);
+  if(c)Object.assign(c,f,{type:$('#fmType').value});else S.edits[curEdit]=f;
+  refreshRec();save();closeModal();toast('Recette modifiée : menu et liste de courses mis à jour');render();return;
+ }
+ S.customRecipes.push(Object.assign({id:'c_'+Date.now(),type:$('#fmType').value,eco:2,base:'autre',prot:'x_'+Date.now(),tags:[],custom:true,src:curSrc},f));
  refreshRec();save();closeModal();toast('Recette ajoutée : tu peux la choisir avec « Changer »');render();
 }
 function fixMissing(){
@@ -1384,6 +1399,9 @@ document.addEventListener('click',e=>{
  case'ban':{const k=S.banned.indexOf(id);if(k>=0)S.banned.splice(k,1);else S.banned.push(id);save();render();toast(k>=0?'Recette remise dans les propositions':'Elle ne sera plus proposée (les jours déjà planifiés ne changent pas)');return}
  case'useRec':useModal(i);return;
  case'placeSel':placeModal(id);return;
+ case'editRec':editRecipe(id);return;
+ case'resetRec':if(!confirm('Rétablir la recette d\'origine ?'))return;delete S.edits[id];refreshRec();save();closeModal();render();toast('Recette d\'origine rétablie : courses mises à jour');return;
+ case'delRow':b.closest('.fmRow').remove();return;
  case'newRec':recForm();return;
  case'spModal':spModal();return;
  case'spSearch':spSearch();return;
