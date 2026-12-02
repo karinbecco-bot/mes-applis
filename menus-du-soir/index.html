@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Menus du soir</title>
+<meta name="theme-color" content="#c2410c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Menus">
 <style>
 :root{--bg:#fff8f0;--card:#fff;--ink:#2b2420;--mut:#7a6d63;--main:#c2410c;--main2:#fed7aa;--ok:#15803d;--line:#eadfd3;--warn:#fef3c7}
 *{box-sizing:border-box}
@@ -1440,5 +1447,6 @@ document.addEventListener('input',e=>{if(e.target.id==='stName')syncUnit()});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 render();
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>
