@@ -26,6 +26,7 @@ h3{margin:0 0 6px;font-size:1.05rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
 .ac{position:fixed;z-index:9999;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.2);max-height:260px;overflow-y:auto;max-width:92vw}.ac.hidden{display:none}.aci{padding:10px 14px;cursor:pointer;font-size:1rem}.aci.on,.aci:hover{background:var(--main2)}
+.day.off{background:#f6f2ee;border-style:dashed}
 .btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;background:#f1e7dc;color:var(--ink)}
 .btn:hover{filter:brightness(.97)}
 .btn.p{background:var(--main);color:#fff}
@@ -1259,7 +1260,8 @@ function generate(){
  for(let i=0;i<st.days;i++){
   const date=addDays(st.start,i),w=dow(date);
   let day;
-  if(old[date]&&old[date].locked&&(old[date].rid?rec(old[date].rid):true))day={...old[date]};
+  if(old[date]&&old[date].off)day={date,rid:null,sun:null,soup:null,locked:false,off:true};
+  else if(old[date]&&old[date].locked&&(old[date].rid?rec(old[date].rid):true))day={...old[date]};
   else{day={date,rid:null,sun:null,soup:null,locked:false};
    if(w===0)day.sun=(sun+S.seed)%SUNDAYS.length;
    else day.rid=pickRecipe(buildCtx(days,i,date),rnd)}
@@ -1307,10 +1309,10 @@ function viewMenu(){
  <p>Cette appli te prépare un mois de repas du soir (2 adultes + 2 ados) avec la liste de courses calculée.</p>
  <ol><li><b>Mes réserves</b> : note ce qu'il te reste, il sera utilisé en priorité.</li><li>Appuie sur <b>Générer le menu</b>.</li><li>Un plat ne te plaît pas ? <b>Changer</b> ou <b>👎</b> : la liste de courses se met à jour toute seule.</li></ol>
  <button class="btn p" data-act="gen">✨ Générer le menu du mois</button></div>`;
- let h=`<div class="row noprint" style="margin-bottom:10px"><button class="btn p" data-act="gen">🔄 Générer un nouveau menu</button><button class="btn" data-act="print">🖨️ Imprimer</button><span class="mut">Les jours 🔒 sont conservés.</span></div>`;
+ let h=`<div class="row noprint" style="margin-bottom:10px"><button class="btn p" data-act="gen">🔄 Générer un nouveau menu</button><button class="btn" data-act="print">🖨️ Imprimer</button><span class="mut">Les jours 🔒 et « sans repas » sont conservés.</span></div>`;
  if(S.dirty)h+=`<div class="banner noprint">🥫 Tes réserves ont changé. <button class="btn s p" data-act="gen">Régénérer le menu pour les utiliser</button></div>`;
  const rows=shopping(),usedN=rows.filter(r=>r.used>0).length;
- h+=`<p class="mut">${p.length} soirs · ${S.stock.length?usedN+' ingrédient(s) de tes réserves utilisé(s)':'aucune réserve enregistrée'} · quantités pour ${S.settings.factor==1?'4 personnes':'4 personnes × '+S.settings.factor}</p>`;
+ h+=`<p class="mut">${p.filter(d=>!d.off).length} soirs${p.some(d=>d.off)?' + '+p.filter(d=>d.off).length+' sans repas':''} · ${S.stock.length?usedN+' ingrédient(s) de tes réserves utilisé(s)':'aucune réserve enregistrée'} · quantités pour ${S.settings.factor==1?'4 personnes':'4 personnes × '+S.settings.factor}</p>`;
  const lo=leftovers();if(lo.length)h+=`<div class="banner noprint">🥫 ${lo.length} aliment(s) de tes réserves ne sont pas (tout à fait) utilisés : ${lo.slice(0,4).map(x=>esc(x.g[0])).join(', ')}${lo.length>4?'…':''}. <button class="btn s" data-act="tab" data-id="reserves">Voir « À écouler »</button></div>`;
  let wk='';
  p.forEach((d,i)=>{const k=weekKey(d.date);if(k!==wk){if(wk)h+='</div>';wk=k;h+=`<h2>Semaine du ${longDate(k)}</h2><div class="grid">`}h+=dayCard(d,i)});
@@ -1318,7 +1320,8 @@ function viewMenu(){
 }
 function dayCard(d,i){
  let body='';
- if(d.sun!=null){const v=SUNDAYS[d.sun];
+ if(d.off){body=`<div class="sun" style="background:#ece7e1">🚫 <b>Pas de repas à la maison</b><div class="mut">Resto, sortie… : rien n'est compté dans la liste de courses.</div></div>`}
+ else if(d.sun!=null){const v=SUNDAYS[d.sun];
   body=`<div class="sun">🍕 <b>${esc(v.p)}</b> (parents)<br>🥧 <b>${esc(v.q)}</b> (ados)<div class="mut">Dimanche : non compté dans la liste de courses.</div></div>`}
  else{const r=d.rid?rec(d.rid):null;
   if(!r)body='<div class="name">(recette introuvable — change ce repas)</div>';
@@ -1327,12 +1330,14 @@ function dayCard(d,i){
   ${r.alt?`<div class="alt">👦 ${esc(r.alt)}</div>`:''}<div class="veg">🥦 ${esc(r.veg||VEG_DEF)}</div>`}
  const s=d.soup&&rec(d.soup);
  const soup=s?`<div class="soup">🥣 Soupe libre-service (hors courses) : <b>${esc(s.name)}</b> <button class="btn s noprint" data-act="chgsoup" data-i="${i}">changer</button></div>`:'';
- return`<div class="card day ${d.locked?'lock':''}"><div class="date">${longDate(d.date)}</div>${body}${soup}
+ return`<div class="card day ${d.locked?'lock':''} ${d.off?'off':''}"><div class="date">${longDate(d.date)}</div>${body}${soup}
  <div class="row noprint" style="margin-top:8px">
+ ${d.off?`<button class="btn s p" data-act="on" data-i="${i}">Remettre un repas</button>`:''}
  ${d.rid?`<button class="btn s" data-act="view" data-id="${d.rid}">📖 Recette</button>`:''}
- <button class="btn s p" data-act="chg" data-i="${i}">Changer</button>
+ <button class="btn s ${d.off?'':'p'}" data-act="chg" data-i="${i}">${d.off?'Choisir un repas':'Changer'}</button>
+ ${d.off?'':`<button class="btn s" data-act="off" data-i="${i}" title="Resto, sortie : pas de repas ce soir">🚫 Pas de repas</button>`}
  ${d.rid?`<button class="btn s d" data-act="dislike" data-i="${i}" title="Supprimer ce plat : ne plus jamais le proposer">👎</button>`:''}
- <button class="btn s" data-act="lock" data-i="${i}" title="Garder ce jour">${d.locked?'🔒':'🔓'}</button></div></div>`;
+ ${d.off?'':`<button class="btn s" data-act="lock" data-i="${i}" title="Garder ce jour">${d.locked?'🔒':'🔓'}</button>`}</div></div>`;
 }
 
 function viewCourses(){
@@ -1407,7 +1412,7 @@ function placeModal(id){
  openModal(head+`<p class="mut">${soup?'La soupe de ce jour sera remplacée (ou ajoutée si le jour n\'en a pas).':'Le repas de ce jour sera remplacé. Les jours 🔒 sont exclus.'}</p>`+
   S.plan.map((d,i)=>{
    if(!soup&&d.locked)return'';
-   const cur=soup?(d.soup&&rec(d.soup)?'soupe : '+rec(d.soup).name:'pas de soupe'):(d.sun!=null?'🍕 Pizza + quiche':(d.rid&&rec(d.rid)?rec(d.rid).name:'—'));
+   const cur=soup?(d.soup&&rec(d.soup)?'soupe : '+rec(d.soup).name:'pas de soupe'):(d.off?'🚫 pas de repas':d.sun!=null?'🍕 Pizza + quiche':(d.rid&&rec(d.rid)?rec(d.rid).name:'—'));
    return`<div class="pick" data-act="${soup?'setSoup':'setRec'}" data-i="${i}" data-id="${id}"><div style="flex:1"><b>${longDate(d.date)}</b><div class="mut">${soup?'':'remplace : '}${esc(cur)}</div></div></div>`}).join(''));
 }
 function syncUnit(){
@@ -1533,7 +1538,7 @@ function dropFromPlan(id){
 function fixMissing(){
  if(!S.plan)return;const rnd=rng(Date.now()%99999);
  S.plan.forEach((d,i)=>{
-  if(d.sun==null&&(!d.rid||!rec(d.rid)))d.rid=pickRecipe(buildCtx(S.plan,i,d.date),rnd);
+  if(!d.off&&d.sun==null&&(!d.rid||!rec(d.rid)))d.rid=pickRecipe(buildCtx(S.plan,i,d.date),rnd);
   if(d.soup&&!rec(d.soup))d.soup=pickSoup(buildCtx(S.plan,i,d.date,true),rnd);
  });
 }
@@ -1547,14 +1552,16 @@ document.addEventListener('click',e=>{
  case'tab':tab=id;render();window.scrollTo(0,0);return;
  case'close':closeModal();return;
  case'print':window.print();return;
- case'gen':if(P&&P.length&&!confirm('Remplacer le menu actuel ? (Les jours 🔒 sont conservés)'))return;generate();tab='menu';render();toast('Menu généré ✔');return;
+ case'gen':if(P&&P.length&&!confirm('Remplacer le menu actuel ? (Les jours 🔒 et « sans repas » sont conservés)'))return;generate();tab='menu';render();toast('Menu généré ✔');return;
  case'view':viewRecipe(id);return;
  case'chg':changeModal(i);return;
  case'chgsoup':soupModal(i);return;
- case'setRec':P[i].rid=id;P[i].sun=null;save();closeModal();render();toast('Ajouté au '+longDate(P[i].date)+' : liste de courses mise à jour');return;
- case'setSun':P[i].rid=null;P[i].sun=0;save();closeModal();render();return;
+ case'off':P[i].off=true;P[i].rid=null;P[i].sun=null;P[i].locked=false;save();render();toast('Jour sans repas : retiré du menu et de la liste de courses');return;
+ case'on':{P[i].off=false;if(dow(P[i].date)===0)P[i].sun=(S.seed+i)%SUNDAYS.length;else P[i].rid=pickRecipe(buildCtx(P,i,P[i].date),rng(Date.now()%100000));save();render();toast('Repas remis : liste de courses mise à jour');return}
+ case'setRec':P[i].off=false;P[i].rid=id;P[i].sun=null;save();closeModal();render();toast('Ajouté au '+longDate(P[i].date)+' : liste de courses mise à jour');return;
+ case'setSun':P[i].off=false;P[i].rid=null;P[i].sun=0;save();closeModal();render();return;
  case'setSoup':P[i].soup=id;save();closeModal();render();toast('Soupe ajoutée au '+longDate(P[i].date));return;
- case'rand':{const l=rankDinners(buildCtx(P,i,P[i].date),rng(Date.now()%100000),true).filter(x=>x.r.id!==P[i].rid);if(l.length){P[i].rid=l[Math.floor(Math.random()*Math.min(5,l.length))].r.id;P[i].sun=null;save();closeModal();render()}return}
+ case'rand':{const l=rankDinners(buildCtx(P,i,P[i].date),rng(Date.now()%100000),true).filter(x=>x.r.id!==P[i].rid);if(l.length){P[i].off=false;P[i].rid=l[Math.floor(Math.random()*Math.min(5,l.length))].r.id;P[i].sun=null;save();closeModal();render()}return}
  case'dislike':{const r=rec(P[i].rid);if(!confirm('Ne plus jamais proposer « '+r.name+' » ?'))return;
   if(!S.banned.includes(r.id))S.banned.push(r.id);
   P[i].rid=pickRecipe(buildCtx(P,i,P[i].date),rng(Date.now()%100000));dropFromPlan(r.id);save();render();toast('Remplacé par : '+rec(P[i].rid).name);return}
@@ -1588,7 +1595,7 @@ document.addEventListener('click',e=>{
  case'saveRec':saveRec();return;
  case'delRec':if(!confirm('Supprimer cette recette ?'))return;S.customRecipes=S.customRecipes.filter(r=>r.id!==id);refreshRec();fixMissing();save();render();return;
  case'saveSet':{const st=S.settings;st.start=$('#rgStart').value||st.start;st.days=Math.min(31,Math.max(7,+$('#rgDays').value||30));st.soupDay=+$('#rgSoup').value;st.factor=+$('#rgFac').value;
-  S.plan=(S.plan||[]).filter(d=>d.locked&&d.date>=st.start&&d.date<=addDays(st.start,st.days-1));generate();tab='menu';render();toast('Menu régénéré ✔');return}
+  S.plan=(S.plan||[]).filter(d=>(d.locked||d.off)&&d.date>=st.start&&d.date<=addDays(st.start,st.days-1));generate();tab='menu';render();toast('Menu régénéré ✔');return}
  case'export':{const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a2.download='menus-du-soir-sauvegarde.json';a2.click();return}
  case'ghSave':{const v=(document.getElementById('ghTok').value||'').trim();if(!v){toast('Colle ton jeton');return}lss(GH_TOK,v);lss(GH_ID,null);lss(GH_BASE,null);syncMsg='Connexion…';render();syncNow(true);return}
  case'ghNow':syncMsg='Synchronisation…';render();syncNow(true);return;
