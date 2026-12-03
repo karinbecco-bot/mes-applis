@@ -903,12 +903,48 @@ const weekKey=s=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
 
-function defaults(){return{settings:{start:iso(new Date()),days:30,factor:1,soupDay:2},stock:[],banned:[],customRecipes:[],customIng:{},edits:{},plan:null,checked:{},seed:1,dirty:false}}
+function defaults(){return{settings:{start:iso(new Date()),days:30,factor:1,soupDay:2},stock:[],banned:[],customRecipes:[],customIng:{},edits:{},plan:null,checked:{},seed:1,dirty:false,mod:0}}
 let S=defaults();
 try{const j=localStorage.getItem(LS);if(j){S=Object.assign(defaults(),JSON.parse(j));S.settings=Object.assign(defaults().settings,S.settings)}}catch(e){}
 const KEYLS='menusDuSoir.spoonKey';
 function getKey(){try{return localStorage.getItem(KEYLS)||''}catch(e){return ''}}
-function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function saveRaw(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function save(){S.mod=Date.now();saveRaw();schedSync()}
+/* ---- synchronisation entre appareils (Gist GitHub secret) ---- */
+const GH_TOK='menusDuSoir.ghToken',GH_ID='menusDuSoir.gistId',GH_BASE='menusDuSoir.syncBase',GH_FILE='menus-du-soir.json';
+const lsg=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const lss=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+let syncMsg='',syncBusy=false,syncTimer=null,pendingRemote=null;
+function schedSync(){if(!lsg(GH_TOK))return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(false),4000)}
+function ghFetch(path,opt){return fetch('https://api.github.com'+path,Object.assign({},opt,{headers:{'Authorization':'Bearer '+lsg(GH_TOK),'Accept':'application/vnd.github+json','Content-Type':'application/json'}}))}
+async function ghCheck(r){if(r.ok)return r;if(r.status===401)throw new Error('Jeton refusé par GitHub (copié en entier ? expiré ?)');if(r.status===403||r.status===429)throw new Error('GitHub refuse pour le moment (limite ou droits du jeton : il faut la case « gist »)');if(r.status===404)throw new Error('Gist introuvable (supprimé ?)');throw new Error('Erreur GitHub '+r.status)}
+async function ghSetup(){
+ const l=await ghCheck(await ghFetch('/gists?per_page=100'));const arr=await l.json();
+ const f=arr.find(g=>g.files&&g.files[GH_FILE]);
+ if(f){lss(GH_ID,f.id);return}
+ const m=S.mod,c=await ghCheck(await ghFetch('/gists',{method:'POST',body:JSON.stringify({description:'Menus du soir (synchro)',public:false,files:{[GH_FILE]:{content:JSON.stringify(S)}}})}));
+ lss(GH_ID,(await c.json()).id);lss(GH_BASE,String(m));
+}
+async function remoteGet(){
+ const j=await (await ghCheck(await ghFetch('/gists/'+lsg(GH_ID)))).json();const f=j.files&&j.files[GH_FILE];if(!f)return null;
+ const t=f.truncated?await (await fetch(f.raw_url)).text():f.content;return JSON.parse(t);
+}
+async function remotePut(){const snap=JSON.stringify(S),m=S.mod;await ghCheck(await ghFetch('/gists/'+lsg(GH_ID),{method:'PATCH',body:JSON.stringify({files:{[GH_FILE]:{content:snap}}})}));lss(GH_BASE,String(m))}
+function applyRemote(r){S=Object.assign(defaults(),r);S.settings=Object.assign(defaults().settings,S.settings);refreshRec();saveRaw();lss(GH_BASE,String(S.mod));render()}
+const fmtMod=t=>t?new Date(t).toLocaleString('fr-BE',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'jamais';
+async function syncNow(manual){
+ if(!lsg(GH_TOK)||syncBusy)return;syncBusy=true;
+ try{
+  if(!lsg(GH_ID))await ghSetup();
+  const r=await remoteGet(),base=+lsg(GH_BASE)||0;
+  if(!r){await remotePut();syncMsg='✅ Envoyé vers GitHub ('+fmtMod(Date.now())+')'}
+  else if(r.mod===base){if(S.mod>base){await remotePut();syncMsg='✅ Envoyé ('+fmtMod(Date.now())+')'}else syncMsg='✅ À jour ('+fmtMod(Date.now())+')'}
+  else if(S.mod<=base){applyRemote(r);syncMsg='✅ Récupéré depuis l\'autre appareil ('+fmtMod(Date.now())+')';toast('Synchronisé : données de l\'autre appareil récupérées')}
+  else{pendingRemote=r;syncMsg='⚠️ Les deux appareils ont changé : choisis la version à garder.';conflictModal(r)}
+ }catch(e){syncMsg='❌ '+(e.message==='Failed to fetch'?'Pas de connexion internet':e.message);if(manual)toast(syncMsg)}
+ syncBusy=false;if(tab==='reglages'&&$('#modal').classList.contains('hidden'))render();
+}
+function conflictModal(r){openModal(`<h3>Les deux appareils ont changé</h3><p>Cet appareil : modifié le <b>${fmtMod(S.mod)}</b>.<br>L'autre appareil : modifié le <b>${fmtMod(r.mod)}</b>.</p><p class="mut">Une seule version peut être gardée : l'autre sera remplacée.</p><div class="row"><button class="btn p" data-act="syncKeep">Garder cet appareil</button><button class="btn" data-act="syncTake">Prendre l'autre appareil</button><button class="btn s" data-act="close">Décider plus tard</button></div>`)}
 
 const getIng=id=>ING[id]||S.customIng[id];
 let RM={};
@@ -1166,7 +1202,9 @@ function viewReglages(){const st=S.settings;
  <h2>Clé Spoonacular</h2><div class="card"><div class="row"><div style="flex:1;min-width:220px"><label>Clé API</label><input type="password" id="spKey" value="${esc(getKey())}" placeholder="Colle ta clé ici" autocomplete="off" style="width:100%"></div>
  <div><label>&nbsp;</label><button class="btn p" data-act="saveKey">Enregistrer</button></div><div><label>&nbsp;</label><button class="btn d" data-act="delKey">Effacer</button></div></div>
  <p class="mut">${getKey()?'✅ Une clé est enregistrée.':'Aucune clé enregistrée.'} La clé reste uniquement dans ce navigateur : elle n'est pas dans le fichier de l'appli ni dans la sauvegarde exportée. Elle sert à chercher et importer des recettes (onglet Recettes).</p></div>
- <h2>Sauvegarde</h2><div class="card"><p class="mut">Tout est enregistré dans ce navigateur uniquement. Fais une copie de temps en temps.</p><div class="row">
+ <h2>Synchronisation entre appareils</h2><div class="card">${lsg(GH_TOK)?`<p>${esc(syncMsg||'Connecté.')}</p><div class="row"><button class="btn p" data-act="ghNow">🔄 Synchroniser maintenant</button><button class="btn d" data-act="ghOff">Déconnecter cet appareil</button></div>`:`<p class="mut">Pour retrouver le même menu, stock et recettes sur ton ordinateur et ton iPhone. Sur chaque appareil, colle le même jeton GitHub ci-dessous.</p><div class="row"><div style="flex:1;min-width:220px"><label>Jeton GitHub</label><input type="password" id="ghTok" placeholder="ghp_…" autocomplete="off" style="width:100%"></div><div><label>&nbsp;</label><button class="btn p" data-act="ghSave">Connecter</button></div></div>`}
+ <details style="margin-top:8px"><summary><b>Comment créer le jeton ?</b></summary><ol class="mut"><li>Sur github.com, connecte-toi, puis Settings → Developer settings → Personal access tokens → <b>Tokens (classic)</b> → Generate new token (classic).</li><li>Donne un nom (ex. « Menus »), choisis une durée, coche <b>uniquement la case « gist »</b>.</li><li>Copie le jeton affiché (il ne s'affiche qu'une fois) et colle-le ici, sur chaque appareil.</li></ol><p class="mut">Tes données sont envoyées dans un « gist secret » de ton compte GitHub : il n'apparaît pas dans ton profil, mais toute personne qui connaîtrait son adresse pourrait le lire, et il n'est pas chiffré. Il contient ton menu, tes réserves et tes recettes, mais pas ta clé Spoonacular. Le jeton reste uniquement dans ce navigateur. Si les deux appareils changent sans se synchroniser, l'appli te demande quelle version garder.</p></details></div>
+ <h2>Sauvegarde</h2><div class="card"><p class="mut">Les données sont enregistrées dans ce navigateur. Fais une copie de temps en temps.</p><div class="row">
  <button class="btn" data-act="export">💾 Exporter</button><label class="btn" style="margin:0">📂 Importer<input type="file" id="imp" accept=".json" style="display:none"></label>
  <button class="btn d" data-act="reset">🗑️ Tout effacer</button></div></div>`;
 }
@@ -1435,6 +1473,11 @@ document.addEventListener('click',e=>{
  case'saveKey':{const v=$('#spKey').value.trim();try{if(v)localStorage.setItem(KEYLS,v);else localStorage.removeItem(KEYLS)}catch(x){toast('Impossible d\'enregistrer la clé');return}render();toast(v?'Clé enregistrée ✔':'Clé effacée');return}
  case'delKey':try{localStorage.removeItem(KEYLS)}catch(x){}render();toast('Clé effacée');return;
  case'export':{const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a2.download='menus-du-soir-sauvegarde.json';a2.click();return}
+ case'ghSave':{const v=(document.getElementById('ghTok').value||'').trim();if(!v){toast('Colle ton jeton');return}lss(GH_TOK,v);lss(GH_ID,null);lss(GH_BASE,null);syncMsg='Connexion…';render();syncNow(true);return}
+ case'ghNow':syncMsg='Synchronisation…';render();syncNow(true);return;
+ case'ghOff':if(confirm('Déconnecter cet appareil ? Tes données restent ici et sur GitHub.')){lss(GH_TOK,null);lss(GH_ID,null);lss(GH_BASE,null);syncMsg='';render()}return;
+ case'syncKeep':closeModal();S.mod=Date.now();saveRaw();pendingRemote=null;remotePut().then(()=>{syncMsg='✅ Version de cet appareil envoyée';toast('Version de cet appareil gardée');render()}).catch(e=>{syncMsg='❌ '+e.message;render()});return;
+ case'syncTake':closeModal();if(pendingRemote){applyRemote(pendingRemote);pendingRemote=null;syncMsg='✅ Version de l\'autre appareil récupérée';toast('Version de l\'autre appareil récupérée')}return;
  case'reset':if(confirm('Tout effacer (réserves, menu, recettes ajoutées) ? La clé Spoonacular est conservée.')){S=defaults();refreshRec();save();render()}return;
  }
 });
@@ -1446,6 +1489,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='stName')syncUnit()});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 render();
+syncNow(false);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow(false)});window.addEventListener('online',()=>syncNow(false));
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
