@@ -907,7 +907,7 @@ function defaults(){return{settings:{start:iso(new Date()),days:30,factor:1,soup
 let S=defaults();
 try{const j=localStorage.getItem(LS);if(j){S=Object.assign(defaults(),JSON.parse(j));S.settings=Object.assign(defaults().settings,S.settings)}}catch(e){}
 const KEYLS='menusDuSoir.spoonKey';
-function getKey(){try{return localStorage.getItem(KEYLS)||''}catch(e){return ''}}
+function getKey(){try{return(localStorage.getItem(KEYLS)||'').replace(/[^A-Za-z0-9_-]/g,'')}catch(e){return ''}}
 function saveRaw(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function save(){S.mod=Date.now();saveRaw();schedSync()}
 /* ---- synchronisation entre appareils (Gist GitHub secret) ---- */
@@ -1205,7 +1205,7 @@ function viewReglages(){const st=S.settings;
  <div><label>Quantités</label><select id="rgFac">${[1,1.25,1.5].map(f=>`<option value="${f}" ${f==st.factor?'selected':''}>× ${f}${f==1?' (normal)':f==1.25?' (gros appétits)':' (très gros appétits)'}</option>`).join('')}</select></div>
  </div><p class="mut">Après un changement, régénère le menu. Règles appliquées : dimanche pizza (parents) + quiche (ados) hors courses · 1 soupe par semaine · 3 repas one-pot four maximum par semaine · poisson/scampis 1 fois max par semaine avec alternative pour les ados · semoule uniquement en couscous · un même plat ne revient pas dans le mois (tant que le choix le permet), jamais à moins de 15 jours d'écart.</p>
  <button class="btn p" data-act="saveSet">Enregistrer et régénérer</button></div>
- <h2>Clé Spoonacular</h2><div class="card"><div class="row"><div style="flex:1;min-width:220px"><label>Clé API</label><input type="password" id="spKey" value="${esc(getKey())}" placeholder="Colle ta clé ici" autocomplete="off" style="width:100%"></div>
+ <h2>Clé Spoonacular</h2><div class="card"><div class="row"><div style="flex:1;min-width:220px"><label>Clé API</label><input type="password" id="spKey" name="spoonacular-api-key" value="${esc(getKey())}" placeholder="Colle ta clé ici" autocomplete="new-password" style="width:100%"></div>
  <div><label>&nbsp;</label><button class="btn p" data-act="saveKey">Enregistrer</button></div><div><label>&nbsp;</label><button class="btn d" data-act="delKey">Effacer</button></div></div>
  <p class="mut">${getKey()?'✅ Une clé est enregistrée.':'Aucune clé enregistrée.'} La clé reste uniquement dans ce navigateur : elle n'est pas dans le fichier de l'appli ni dans la sauvegarde exportée. Elle sert à chercher et importer des recettes (onglet Recettes).</p></div>
  <h2>Synchronisation entre appareils</h2><div class="card">${lsg(GH_TOK)?`<p>${esc(syncMsg||'Connecté.')}</p><div class="row"><button class="btn p" data-act="ghNow">🔄 Synchroniser maintenant</button><button class="btn d" data-act="ghOff">Déconnecter cet appareil</button></div>`:`<p class="mut">Pour retrouver le même menu, stock et recettes sur ton ordinateur et ton iPhone. Sur chaque appareil, colle le même jeton GitHub ci-dessous.</p><div class="row"><div style="flex:1;min-width:220px"><label>Jeton GitHub</label><input type="password" id="ghTok" placeholder="ghp_…" autocomplete="off" style="width:100%"></div><div><label>&nbsp;</label><button class="btn p" data-act="ghSave">Connecter</button></div></div>`}
@@ -1298,7 +1298,7 @@ async function spFetch(path,params){
  const k=getKey();if(!k)throw new Error('Aucune clé enregistrée : ajoute-la dans Réglages.');
  const u=new URL(SP_URL+path);Object.entries(params).forEach(([a,b])=>u.searchParams.set(a,b));u.searchParams.set('apiKey',k);
  let r;try{r=await fetch(u)}catch(e){throw new Error('Connexion impossible (internet ? ou le service refuse les appels depuis ce fichier).')}
- if(r.status===401||r.status===403)throw new Error('Clé refusée par Spoonacular : vérifie-la dans Réglages.');
+ if(r.status===401||r.status===403)throw new Error('Clé refusée par Spoonacular (erreur '+r.status+', clé de '+k.length+' caractères) : recolle-la dans Réglages.');
  if(r.status===402)throw new Error('Quota journalier de ta clé dépassé : réessaie demain.');
  if(r.status===429)throw new Error('Trop de demandes : attends une minute.');
  if(!r.ok)throw new Error('Erreur Spoonacular ('+r.status+').');
@@ -1476,7 +1476,7 @@ document.addEventListener('click',e=>{
  case'delRec':if(!confirm('Supprimer cette recette ?'))return;S.customRecipes=S.customRecipes.filter(r=>r.id!==id);refreshRec();fixMissing();save();render();return;
  case'saveSet':{const st=S.settings;st.start=$('#rgStart').value||st.start;st.days=Math.min(31,Math.max(7,+$('#rgDays').value||30));st.soupDay=+$('#rgSoup').value;st.factor=+$('#rgFac').value;
   S.plan=(S.plan||[]).filter(d=>d.locked&&d.date>=st.start&&d.date<=addDays(st.start,st.days-1));generate();tab='menu';render();toast('Menu régénéré ✔');return}
- case'saveKey':{const v=$('#spKey').value.trim();try{if(v)localStorage.setItem(KEYLS,v);else localStorage.removeItem(KEYLS)}catch(x){toast('Impossible d\'enregistrer la clé');return}render();toast(v?'Clé enregistrée ✔':'Clé effacée');return}
+ case'saveKey':{const v=$('#spKey').value.replace(/[^A-Za-z0-9_-]/g,'');try{if(v)localStorage.setItem(KEYLS,v);else localStorage.removeItem(KEYLS)}catch(x){toast('Impossible d\'enregistrer la clé');return}render();toast(v?'Clé enregistrée ✔':'Clé effacée');return}
  case'delKey':try{localStorage.removeItem(KEYLS)}catch(x){}render();toast('Clé effacée');return;
  case'export':{const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a2.download='menus-du-soir-sauvegarde.json';a2.click();return}
  case'ghSave':{const v=(document.getElementById('ghTok').value||'').trim();if(!v){toast('Colle ton jeton');return}lss(GH_TOK,v);lss(GH_ID,null);lss(GH_BASE,null);syncMsg='Connexion…';render();syncNow(true);return}
