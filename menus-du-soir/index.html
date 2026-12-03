@@ -955,6 +955,12 @@ const dinners=()=>[...RECIPES,...S.customRecipes.filter(r=>r.type==='plat')].map
 const soups=()=>[...SOUPS,...S.customRecipes.filter(r=>r.type==='soupe')].map(r=>RM[r.id]||r);
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
+const fold=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function fillIngList(q){
+ q=fold(q);const all=allIngNames().map(x=>[x[1],fold(x[1])]).sort((a,b)=>a[1].localeCompare(b[1],'fr'));
+ const first=q?all.filter(x=>x[1].startsWith(q)):all,rest=q?all.filter(x=>!x[1].startsWith(q)&&x[1].includes(q)):[];
+ $('#ingList').innerHTML=[...first,...rest].map(x=>`<option value="${esc(x[0])}">`).join('');
+}
 function allIngNames(){const o=[];for(const id in ING)o.push([id,ING[id][0]]);for(const id in S.customIng)o.push([id,S.customIng[id][0]]);return o}
 function findIng(name){const n=norm(name);if(!n)return null;const all=allIngNames();
  let m=all.find(x=>norm(x[1])===n);if(m)return m[0];
@@ -1057,7 +1063,7 @@ const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 
 function render(){
  $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-act="tab" data-id="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
- $('#ingList').innerHTML=allIngNames().map(x=>`<option value="${esc(x[1])}">`).join('');
+ fillIngList('');
  $('#app').innerHTML=({menu:viewMenu,courses:viewCourses,reserves:viewReserves,recettes:viewRecettes,reglages:viewReglages})[tab]();
  if(tab==='reserves')syncUnit();
 }
@@ -1486,7 +1492,7 @@ document.addEventListener('change',e=>{
  if(t.dataset&&t.dataset.act==='chk'){S.checked[t.dataset.id]=t.checked;save();render();return}
  if(t.id==='imp'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{S=Object.assign(defaults(),JSON.parse(fr.result));S.settings=Object.assign(defaults().settings,S.settings);refreshRec();save();render();toast('Sauvegarde importée ✔')}catch(x){toast('Fichier invalide')}};fr.readAsText(t.files[0])}
 });
-document.addEventListener('input',e=>{if(e.target.id==='stName')syncUnit()});
+document.addEventListener('input',e=>{if(e.target.getAttribute&&e.target.getAttribute('list')==='ingList')fillIngList(e.target.value);if(e.target.id==='stName')syncUnit()});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 render();
 syncNow(false);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow(false)});window.addEventListener('online',()=>syncNow(false));
