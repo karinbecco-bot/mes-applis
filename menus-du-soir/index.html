@@ -40,7 +40,6 @@ h3{margin:0 0 6px;font-size:1.05rem}
 .badge.f{background:#dbeafe;color:#1e3a8a}
 .day .date{font-weight:700;color:var(--main)}.day .date::first-letter,h2::first-letter{text-transform:uppercase}
 .day .name{font-size:1.1rem;font-weight:700;margin:2px 0 4px}
-.day .soup{background:#ecfccb;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:.92rem}
 .day .sun{background:#ffedd5;border-radius:8px;padding:8px;margin:6px 0}
 .day .alt{background:#e0f2fe;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:.9rem}
 .day .veg{font-size:.88rem;color:#3f6212;margin:4px 0}
@@ -1087,14 +1086,6 @@ RT('r4_poulet_abricots_riz',`Poulet aux abricots secs, ras el hanout et riz`,40,
 RT('r4_cotelettes_porc_laquees_pdt',`Côtelettes de porc laquées au barbecue et pommes de terre`,45,2,'pommes de terre','porc','o','cotelettes_porc:4 pdt:900 sauce_bbq:80 huile:20 oignon:1',`Badigeonne les côtelettes de sauce barbecue.|Mets-les avec les pommes de terre en quartiers et l'oignon dans un plat.|Cuis 40 min à 200 °C en retournant à mi-cuisson.`,`Sans légume apparent.`),
 RT('r4_filet_dinde_pdt_poivrons',`Filet de dinde, pommes de terre et poivrons au four`,45,2,'pommes de terre','dinde','o','filet_dinde:500 pdt:900 poivron_rouge:200 oignon:1 huile:30 paprika:5',`Coupe le filet en gros morceaux. Mets tout dans un plat avec huile et paprika.|Cuis 40 min à 200 °C.|Retourne à mi-cuisson.`,`Poivron rôti.`),
 ];
-const SOUPS=[
-{id:'s_potiron',name:'Soupe de potiron',fav:1,ing:[['potiron',800],['pdt',200],['oignon',1],['bouillon',2],['creme',100],['beurre',15]]},
-{id:'s_courgette',name:'Soupe de courgettes',fav:1,ing:[['courgette',900],['pdt',200],['oignon',1],['bouillon',2],['creme',100]]},
-{id:'s_poireau',name:'Soupe poireaux-pommes de terre',fav:1,ing:[['poireau',600],['pdt',500],['oignon',1],['bouillon',2],['beurre',20]]},
-{id:'s_carotte',name:'Soupe de carottes',ing:[['carotte',800],['pdt',200],['oignon',1],['bouillon',2],['creme',100]]},
-{id:'s_tomate',name:'Soupe de tomates',ing:[['tomates_conc',800],['oignon',1],['bouillon',2],['creme',100]]},
-{id:'s_chou_fleur',name:'Velouté de chou-fleur',ing:[['chou_fleur',700],['pdt',200],['oignon',1],['bouillon',2],['creme',100]]}
-].map(s=>({...s,t:30,eco:3,tags:[],type:'soupe',steps:['Épluche et coupe les légumes.','Fais fondre l\'oignon, ajoute légumes, bouillon et eau pour couvrir. Cuis 25 min.','Mixe, ajuste le sel et le poivre. À servir en libre-service.']}));
 const SUNDAYS=[
 {p:'Pizza margherita',q:'Quiche lorraine'},{p:'Pizza jambon-champignons',q:'Quiche poireaux-lardons'},
 {p:'Pizza 4 fromages',q:'Quiche courgettes-fromage'},{p:'Pizza chorizo-poivrons',q:'Quiche jambon-fromage'},
@@ -1114,7 +1105,7 @@ const weekKey=s=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
 
-function defaults(){return{settings:{start:iso(new Date()),days:30,factor:1,soupDay:2},stock:[],banned:[],customRecipes:[],customIng:{},edits:{},plan:null,checked:{},seed:1,dirty:false,mod:0}}
+function defaults(){return{settings:{start:iso(new Date()),days:30,factor:1},stock:[],banned:[],customRecipes:[],customIng:{},edits:{},plan:null,checked:{},seed:1,dirty:false,mod:0}}
 let S=defaults();
 try{const j=localStorage.getItem(LS);if(j){S=Object.assign(defaults(),JSON.parse(j));S.settings=Object.assign(defaults().settings,S.settings)}}catch(e){}
 function saveRaw(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
@@ -1157,11 +1148,10 @@ function conflictModal(r){openModal(`<h3>Les deux appareils ont changé</h3><p>C
 
 const getIng=id=>ING[id]||S.customIng[id];
 let RM={};
-function refreshRec(){RM={};[...RECIPES,...SOUPS,...S.customRecipes].forEach(r=>RM[r.id]=r);Object.keys(S.edits||{}).forEach(id=>{if(RM[id])RM[id]=Object.assign({},RM[id],S.edits[id])})}
+function refreshRec(){RM={};[...RECIPES,...S.customRecipes].forEach(r=>RM[r.id]=r);Object.keys(S.edits||{}).forEach(id=>{if(RM[id])RM[id]=Object.assign({},RM[id],S.edits[id])})}
 refreshRec();
 const rec=id=>RM[id];
 const dinners=()=>[...RECIPES,...S.customRecipes.filter(r=>r.type==='plat')].map(r=>RM[r.id]||r);
-const soups=()=>[...SOUPS,...S.customRecipes.filter(r=>r.type==='soupe')].map(r=>RM[r.id]||r);
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 const fold=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -1215,17 +1205,16 @@ function buildCtx(days,idx,date,self){
  const F=+S.settings.factor||1,stock={};
  S.stock.forEach(s=>stock[s.id]={q:s.q,urgent:s.urgent});
  const use=r=>{if(r)r.ing.forEach(([id,q])=>{const s=stock[id];if(s)s.q=Math.max(0,s.q-q*F)})};
- const wk=weekKey(date),week={onepot:0,poisson:0},near=new Set(),soupsNear=new Set(),used=new Set();
+ const wk=weekKey(date),week={onepot:0,poisson:0},near=new Set(),used=new Set();
  days.forEach((d,j)=>{
   const me=j===idx;if(me&&!self)return;
   const r=d.rid?rec(d.rid):null;
   if(r){use(r);if(!me)used.add(r.id);if(!me){if(weekKey(d.date)===wk){if(r.tags.includes('onepot'))week.onepot++;if(r.tags.includes('poisson'))week.poisson++}
    if(Math.abs(j-idx)<=14)near.add(r.id)}}
-  if(!me&&d.soup&&Math.abs(j-idx)<=14)soupsNear.add(d.soup)
  });
  const g=k=>{const d=days[k];return d&&d.rid?rec(d.rid):null};
  let last=-3;days.forEach((d,j)=>{const r=j!==idx&&d.rid?rec(d.rid):null;if(r&&r.tags.includes('poisson')&&j<idx)last=j});
- return{stock,week,near,soupsNear,used,prev:g(idx-1),next:g(idx+1),sinceFish:idx-last};
+ return{stock,week,near,used,prev:g(idx-1),next:g(idx+1),sinceFish:idx-last};
 }
 function stockScore(r,ctx){
  const F=+S.settings.factor||1;let sc=0;
@@ -1249,10 +1238,6 @@ function scoreR(r,ctx,rnd,relax){
 }
 function rankDinners(ctx,rnd,relax){return dinners().map(r=>({r,s:scoreR(r,ctx,rnd,relax)})).filter(x=>x.s!==null).sort((a,b)=>b.s-a.s)}
 function pickRecipe(ctx,rnd){let l=rankDinners(ctx,rnd,false);if(!l.length)l=rankDinners(ctx,rnd,true);return l.length?l[0].r.id:null}
-function pickSoup(ctx,rnd){
- const l=soups().filter(s=>!S.banned.includes(s.id)).map(s=>({s,v:rnd()*1.2+(s.fav?1.5:0)+stockScore(s,ctx)-(ctx.soupsNear.has(s.id)?50:0)})).sort((a,b)=>b.v-a.v);
- return l.length?l[0].s.id:null;
-}
 function generate(){
  const st=S.settings;S.seed=(S.seed||1)+1;const rnd=rng(S.seed*104729+7);
  const old={};(S.plan||[]).forEach(d=>old[d.date]=d);
@@ -1260,14 +1245,13 @@ function generate(){
  for(let i=0;i<st.days;i++){
   const date=addDays(st.start,i),w=dow(date);
   let day;
-  if(old[date]&&old[date].off)day={date,rid:null,sun:null,soup:null,locked:false,off:true};
+  if(old[date]&&old[date].off)day={date,rid:null,sun:null,locked:false,off:true};
   else if(old[date]&&old[date].locked&&(old[date].rid?rec(old[date].rid):true))day={...old[date]};
-  else{day={date,rid:null,sun:null,soup:null,locked:false};
+  else{day={date,rid:null,sun:null,locked:false};
    if(w===0)day.sun=(sun+S.seed)%SUNDAYS.length;
    else day.rid=pickRecipe(buildCtx(days,i,date),rnd)}
   if(w===0)sun++;
   days.push(day);
-  if(w===st.soupDay&&!(day.locked&&day.soup))day.soup=pickSoup(buildCtx(days,i,date,true),rnd);
  }
  S.plan=days;S.dirty=false;save();
 }
@@ -1328,9 +1312,7 @@ function dayCard(d,i){
   else body=`<div class="name">${esc(r.name)}</div>
   <span class="badge">⏱ ${r.t} min</span><span class="badge" title="Estimation indicative, sans prix">Éco ${stars(r.eco||2)}</span>${r.tags.includes('onepot')?'<span class="badge">One-pot four</span>':''}${r.tags.includes('poisson')?'<span class="badge f">Poisson/scampis</span>':''}
   ${r.alt?`<div class="alt">👦 ${esc(r.alt)}</div>`:''}<div class="veg">🥦 ${esc(r.veg||VEG_DEF)}</div>`}
- const s=d.soup&&rec(d.soup);
- const soup=s?`<div class="soup">🥣 Soupe libre-service (hors courses) : <b>${esc(s.name)}</b> <button class="btn s noprint" data-act="chgsoup" data-i="${i}">changer</button></div>`:'';
- return`<div class="card day ${d.locked?'lock':''} ${d.off?'off':''}"><div class="date">${longDate(d.date)}</div>${body}${soup}
+ return`<div class="card day ${d.locked?'lock':''} ${d.off?'off':''}"><div class="date">${longDate(d.date)}</div>${body}
  <div class="row noprint" style="margin-top:8px">
  ${d.off?`<button class="btn s p" data-act="on" data-i="${i}">Remettre un repas</button>`:''}
  ${d.rid?`<button class="btn s" data-act="view" data-id="${d.rid}">📖 Recette</button>`:''}
@@ -1345,7 +1327,7 @@ function viewCourses(){
  const rows=shopping(),buy=rows.filter(r=>r.buy>0),ok=rows.filter(r=>r.buy===0);
  const done=buy.filter(r=>S.checked[r.id]).length;
  let h=`<div class="row noprint"><button class="btn p" data-act="copy">📋 Copier la liste</button><button class="btn" data-act="print">🖨️ Imprimer</button><button class="btn" data-act="uncheck">Tout décocher</button><span class="sp"></span><span class="mut">${done}/${buy.length} coché(s)</span></div>
- <p class="mut">Quantités regroupées pour tout le mois, réserves déjà déduites. Rien n'est compté pour les pizzas/quiches du dimanche ni pour la soupe. Prix : non estimés (à ajouter toi-même).</p>`;
+ <p class="mut">Quantités regroupées pour tout le mois, réserves déjà déduites. Rien n'est compté pour les pizzas/quiches du dimanche. Prix : non estimés (à ajouter toi-même).</p>`;
  if(S.dirty)h+=`<div class="banner">🥫 Tes réserves ont changé depuis la dernière génération du menu.</div>`;
  ORDER.forEach(ri=>{const ray=RAYONS[ri];
   const l=buy.filter(r=>r.r===ri);if(!l.length)return;
@@ -1406,14 +1388,14 @@ function useModal(i){
  :`<p>Aucune recette ne contient cet aliment. Ajoute la tienne.</p><div class="row"><button class="btn p" data-act="newRec">➕ Ajouter une recette</button></div>`));
 }
 function placeModal(id){
- const r=rec(id);if(!r)return;const soup=r.type==='soupe';
- const head=`<div class="row"><h3 style="flex:1">${soup?'Mettre':'Placer'} « ${esc(r.name)} » quel jour ?</h3><button class="btn s" data-act="close">✕</button></div>`;
+ const r=rec(id);if(!r)return;
+ const head=`<div class="row"><h3 style="flex:1">Placer « ${esc(r.name)} » quel jour ?</h3><button class="btn s" data-act="close">✕</button></div>`;
  if(!S.plan||!S.plan.length){openModal(head+`<p>Génère d'abord un menu (onglet Menu), puis reviens l'ajouter.</p>`);return}
- openModal(head+`<p class="mut">${soup?'La soupe de ce jour sera remplacée (ou ajoutée si le jour n\'en a pas).':'Le repas de ce jour sera remplacé. Les jours 🔒 sont exclus.'}</p>`+
+ openModal(head+`<p class="mut">Le repas de ce jour sera remplacé. Les jours 🔒 sont exclus.</p>`+
   S.plan.map((d,i)=>{
-   if(!soup&&d.locked)return'';
-   const cur=soup?(d.soup&&rec(d.soup)?'soupe : '+rec(d.soup).name:'pas de soupe'):(d.off?'🚫 pas de repas':d.sun!=null?'🍕 Pizza + quiche':(d.rid&&rec(d.rid)?rec(d.rid).name:'—'));
-   return`<div class="pick" data-act="${soup?'setSoup':'setRec'}" data-i="${i}" data-id="${id}"><div style="flex:1"><b>${longDate(d.date)}</b><div class="mut">${soup?'':'remplace : '}${esc(cur)}</div></div></div>`}).join(''));
+   if(d.locked)return'';
+   const cur=(d.off?'🚫 pas de repas':d.sun!=null?'🍕 Pizza + quiche':(d.rid&&rec(d.rid)?rec(d.rid).name:'—'));
+   return`<div class="pick" data-act="setRec" data-i="${i}" data-id="${id}"><div style="flex:1"><b>${longDate(d.date)}</b><div class="mut">remplace : ${esc(cur)}</div></div></div>`}).join(''));
 }
 function syncUnit(){
  const sel=$('#stUnit'),name=$('#stName');if(!sel)return;
@@ -1423,12 +1405,12 @@ function syncUnit(){
 }
 
 function viewRecettes(){
- const fl={tous:()=>true,four:r=>r.tags.includes('onepot'),poisson:r=>r.tags.includes('poisson'),rapide:r=>r.t<=30,soupe:r=>r.type==='soupe',moi:r=>r.custom,exclu:r=>S.banned.includes(r.id)};
- const all=[...dinners(),...soups()].filter(r=>recFilter==='exclu'?S.banned.includes(r.id):(!S.banned.includes(r.id)&&fl[recFilter](r)));
+ const fl={tous:()=>true,four:r=>r.tags.includes('onepot'),poisson:r=>r.tags.includes('poisson'),rapide:r=>r.t<=30,moi:r=>r.custom,exclu:r=>S.banned.includes(r.id)};
+ const all=dinners().filter(r=>recFilter==='exclu'?S.banned.includes(r.id):(!S.banned.includes(r.id)&&fl[recFilter](r)));
  let h=`<div class="row noprint"><button class="btn p" data-act="newRec">➕ Ajouter ma recette</button></div><div class="chips" style="margin:10px 0">`+
- [['tous','Toutes'],['four','One-pot four'],['poisson','Poisson'],['rapide','≤ 30 min'],['soupe','Soupes'],['moi','Les miennes'],['exclu','🗑️ Supprimées']].map(([k,l])=>`<button class="btn s ${recFilter===k?'p':''}" data-act="filt" data-id="${k}">${l}</button>`).join('')+'</div>';
+ [['tous','Toutes'],['four','One-pot four'],['poisson','Poisson'],['rapide','≤ 30 min'],['moi','Les miennes'],['exclu','🗑️ Supprimées']].map(([k,l])=>`<button class="btn s ${recFilter===k?'p':''}" data-act="filt" data-id="${k}">${l}</button>`).join('')+'</div>';
  h+=`<p class="mut">${all.length} recette(s). Pas de saumon ni de légumineuses (ni soja) dans les recettes proposées ; les petits pois comptent comme des légumes. Une recette supprimée disparaît de la liste et du menu : tu peux la remettre dans « Supprimées ».</p><div class="grid">`+
- all.map(r=>{const b=S.banned.includes(r.id);return`<div class="card"><h3>${esc(r.name)}</h3><span class="badge">⏱ ${r.t} min</span><span class="badge">${r.type==='soupe'?'Soupe':'Éco '+stars(r.eco||2)}</span>${r.custom?'<span class="badge f">à moi</span>':''}${S.edits[r.id]?'<span class="badge f">modifiée</span>':''}
+ all.map(r=>{const b=S.banned.includes(r.id);return`<div class="card"><h3>${esc(r.name)}</h3><span class="badge">⏱ ${r.t} min</span><span class="badge">Éco ${stars(r.eco||2)}</span>${r.custom?'<span class="badge f">à moi</span>':''}${S.edits[r.id]?'<span class="badge f">modifiée</span>':''}
  <div class="row" style="margin-top:8px"><button class="btn s p" data-act="placeSel" data-id="${r.id}">📅 Au menu</button><button class="btn s" data-act="view" data-id="${r.id}">Voir</button><button class="btn s" data-act="editRec" data-id="${r.id}">✏️ Modifier</button>
  ${b?`<button class="btn s g" data-act="ban" data-id="${r.id}">↩️ Remettre</button>`:(r.custom?'':`<button class="btn s d" data-act="ban" data-id="${r.id}">🗑️ Supprimer</button>`)}
  ${r.custom?`<button class="btn s d" data-act="delRec" data-id="${r.id}">🗑️ Supprimer${b?' définitivement':''}</button>`:''}</div></div>`}).join('')+'</div>';
@@ -1439,9 +1421,8 @@ function viewReglages(){const st=S.settings;
  return`<div class="card"><h3>Menu</h3><div class="row">
  <div><label>Premier soir</label><input type="date" id="rgStart" value="${st.start}"></div>
  <div><label>Nombre de soirs</label><input type="number" id="rgDays" min="7" max="31" value="${st.days}" style="width:80px"></div>
- <div><label>Jour de la soupe</label><select id="rgSoup">${JOURS.map((j,i)=>`<option value="${i}" ${i===st.soupDay?'selected':''}>${j}</option>`).join('')}</select></div>
  <div><label>Quantités</label><select id="rgFac">${[1,1.25,1.5].map(f=>`<option value="${f}" ${f==st.factor?'selected':''}>× ${f}${f==1?' (normal)':f==1.25?' (gros appétits)':' (très gros appétits)'}</option>`).join('')}</select></div>
- </div><p class="mut">Après un changement, régénère le menu. Règles appliquées : dimanche pizza (parents) + quiche (ados) hors courses · 1 soupe par semaine · 3 repas one-pot four maximum par semaine · poisson/scampis 1 fois max par semaine avec alternative pour les ados · semoule uniquement en couscous · un même plat ne revient pas dans le mois (tant que le choix le permet), jamais à moins de 15 jours d'écart.</p>
+ </div><p class="mut">Après un changement, régénère le menu. Règles appliquées : dimanche pizza (parents) + quiche (ados) hors courses · 3 repas one-pot four maximum par semaine · poisson/scampis 1 fois max par semaine avec alternative pour les ados · semoule uniquement en couscous · un même plat ne revient pas dans le mois (tant que le choix le permet), jamais à moins de 15 jours d'écart.</p>
  <button class="btn p" data-act="saveSet">Enregistrer et régénérer</button></div>
  <h2>Synchronisation entre appareils</h2><div class="card">${lsg(GH_TOK)?`<p>${esc(syncMsg||'Connecté.')}</p><div class="row"><button class="btn p" data-act="ghNow">🔄 Synchroniser maintenant</button><button class="btn d" data-act="ghOff">Déconnecter cet appareil</button></div>`:`<p class="mut">Pour retrouver le même menu, stock et recettes sur ton ordinateur et ton iPhone. Sur chaque appareil, colle le même jeton GitHub ci-dessous.</p><div class="row"><div style="flex:1;min-width:220px"><label>Jeton GitHub</label><input type="password" id="ghTok" placeholder="ghp_…" autocomplete="off" style="width:100%"></div><div><label>&nbsp;</label><button class="btn p" data-act="ghSave">Connecter</button></div></div>`}
  <details style="margin-top:8px"><summary><b>Comment créer le jeton ?</b></summary><ol class="mut"><li>Sur github.com, connecte-toi, puis Settings → Developer settings → Personal access tokens → <b>Tokens (classic)</b> → Generate new token (classic).</li><li>Donne un nom (ex. « Menus »), choisis une durée, coche <b>uniquement la case « gist »</b>.</li><li>Copie le jeton affiché (il ne s'affiche qu'une fois) et colle-le ici, sur chaque appareil.</li></ol><p class="mut">Tes données sont envoyées dans un « gist secret » de ton compte GitHub : il n'apparaît pas dans ton profil, mais toute personne qui connaîtrait son adresse pourrait le lire, et il n'est pas chiffré. Il contient ton menu, tes réserves et tes recettes. Le jeton reste uniquement dans ce navigateur. Si les deux appareils changent sans se synchroniser, l'appli te demande quelle version garder.</p></details></div>
@@ -1471,11 +1452,6 @@ function changeModal(i){
  <h2>Suggestions</h2>${top.map(x=>row(x.r,why(x.r))).join('')}
  <h2>Toutes les recettes</h2>${rk.slice(6).sort((a,b)=>a.r.name.localeCompare(b.r.name,'fr')).map(x=>row(x.r,why(x.r))).join('')}`);
 }
-function soupModal(i){
- const d=S.plan[i];
- openModal(`<div class="row"><h3 style="flex:1">Choisir la soupe</h3><button class="btn s" data-act="close">✕</button></div>`+
- soups().filter(s=>!S.banned.includes(s.id)).map(s=>`<div class="pick" data-act="setSoup" data-i="${i}" data-id="${s.id}"><b>${esc(s.name)}</b>${s.fav?' ❤️':''}</div>`).join(''));
-}
 /* ---- formulaire de recette (manuel ou pré-rempli) ---- */
 let curSrc='',curEdit=null;
 const UL={g:'g',ml:'ml',p:'pièce(s)'};
@@ -1484,15 +1460,14 @@ function recForm(pf,editId){
  openModal(`<div class="row"><h3 style="flex:1">${editId?'Modifier la recette':(pf.rows?'Relire la recette importée':'Ajouter ma recette')}</h3><button class="btn s" data-act="close">✕</button></div>
  ${pf.note?`<div class="banner">${pf.note}</div>`:''}
  <label>Nom</label><input id="fmName" style="width:100%" value="${esc(pf.name||'')}"><div class="row" style="margin-top:8px">
- <div><label>Type</label><select id="fmType"><option value="plat">Repas du soir</option><option value="soupe">Soupe</option></select></div>
+<input type="hidden" id="fmType" value="plat">
  <div><label>Temps (min)</label><input id="fmT" type="number" value="${pf.t||30}" style="width:80px"></div></div>
  <h2>Ingrédients (pour 4 personnes)</h2><div id="fmIng"></div><button class="btn s" data-act="addRow">+ ingrédient</button>
  <h2>Préparation (une étape par ligne)</h2><textarea id="fmSteps" rows="5" style="width:100%">${esc((pf.steps||[]).join('\n'))}</textarea>
  <label style="margin-top:8px">🥦 Astuce légumes pour les ados (facultatif)</label><input id="fmVeg" style="width:100%" value="${esc(pf.veg||'')}">
  <label style="margin-top:8px">👦 Alternative pour les ados, ex. poisson (facultatif)</label><input id="fmAlt" style="width:100%" value="${esc(pf.alt||'')}">
  <div class="row" style="margin-top:12px"><button class="btn p" data-act="saveRec">Enregistrer</button>${editId&&S.edits[editId]?`<button class="btn d" data-act="resetRec" data-id="${editId}">↩️ Rétablir l'original</button>`:''}</div>`);
- $('#fmType').value=pf.type||'plat';
- if(editId&&rec(editId)&&!rec(editId).custom)$('#fmType').disabled=true;
+ $('#fmType').value='plat';
  if(pf.rows&&pf.rows.length)pf.rows.forEach(addRow);else{addRow();addRow();addRow()}
 }
 function editRecipe(id){
@@ -1531,7 +1506,6 @@ function dropFromPlan(id){
  if(!S.plan)return 0;let n=0;const rnd=rng(Date.now()%99999);
  S.plan.forEach((d,i)=>{
   if(d.rid===id){d.rid=pickRecipe(buildCtx(S.plan,i,d.date),rnd);n++}
-  if(d.soup===id){d.soup=pickSoup(buildCtx(S.plan,i,d.date,true),rnd);n++}
  });
  return n;
 }
@@ -1539,7 +1513,6 @@ function fixMissing(){
  if(!S.plan)return;const rnd=rng(Date.now()%99999);
  S.plan.forEach((d,i)=>{
   if(!d.off&&d.sun==null&&(!d.rid||!rec(d.rid)))d.rid=pickRecipe(buildCtx(S.plan,i,d.date),rnd);
-  if(d.soup&&!rec(d.soup))d.soup=pickSoup(buildCtx(S.plan,i,d.date,true),rnd);
  });
 }
 
@@ -1555,12 +1528,10 @@ document.addEventListener('click',e=>{
  case'gen':if(P&&P.length&&!confirm('Remplacer le menu actuel ? (Les jours 🔒 et « sans repas » sont conservés)'))return;generate();tab='menu';render();toast('Menu généré ✔');return;
  case'view':viewRecipe(id);return;
  case'chg':changeModal(i);return;
- case'chgsoup':soupModal(i);return;
  case'off':P[i].off=true;P[i].rid=null;P[i].sun=null;P[i].locked=false;save();render();toast('Jour sans repas : retiré du menu et de la liste de courses');return;
  case'on':{P[i].off=false;if(dow(P[i].date)===0)P[i].sun=(S.seed+i)%SUNDAYS.length;else P[i].rid=pickRecipe(buildCtx(P,i,P[i].date),rng(Date.now()%100000));save();render();toast('Repas remis : liste de courses mise à jour');return}
  case'setRec':P[i].off=false;P[i].rid=id;P[i].sun=null;save();closeModal();render();toast('Ajouté au '+longDate(P[i].date)+' : liste de courses mise à jour');return;
  case'setSun':P[i].off=false;P[i].rid=null;P[i].sun=0;save();closeModal();render();return;
- case'setSoup':P[i].soup=id;save();closeModal();render();toast('Soupe ajoutée au '+longDate(P[i].date));return;
  case'rand':{const l=rankDinners(buildCtx(P,i,P[i].date),rng(Date.now()%100000),true).filter(x=>x.r.id!==P[i].rid);if(l.length){P[i].off=false;P[i].rid=l[Math.floor(Math.random()*Math.min(5,l.length))].r.id;P[i].sun=null;save();closeModal();render()}return}
  case'dislike':{const r=rec(P[i].rid);if(!confirm('Ne plus jamais proposer « '+r.name+' » ?'))return;
   if(!S.banned.includes(r.id))S.banned.push(r.id);
@@ -1594,7 +1565,7 @@ document.addEventListener('click',e=>{
  case'addRow':addRow();return;
  case'saveRec':saveRec();return;
  case'delRec':if(!confirm('Supprimer cette recette ?'))return;S.customRecipes=S.customRecipes.filter(r=>r.id!==id);refreshRec();fixMissing();save();render();return;
- case'saveSet':{const st=S.settings;st.start=$('#rgStart').value||st.start;st.days=Math.min(31,Math.max(7,+$('#rgDays').value||30));st.soupDay=+$('#rgSoup').value;st.factor=+$('#rgFac').value;
+ case'saveSet':{const st=S.settings;st.start=$('#rgStart').value||st.start;st.days=Math.min(31,Math.max(7,+$('#rgDays').value||30));st.factor=+$('#rgFac').value;
   S.plan=(S.plan||[]).filter(d=>(d.locked||d.off)&&d.date>=st.start&&d.date<=addDays(st.start,st.days-1));generate();tab='menu';render();toast('Menu régénéré ✔');return}
  case'export':{const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a2.download='menus-du-soir-sauvegarde.json';a2.click();return}
  case'ghSave':{const v=(document.getElementById('ghTok').value||'').trim();if(!v){toast('Colle ton jeton');return}lss(GH_TOK,v);lss(GH_ID,null);lss(GH_BASE,null);syncMsg='Connexion…';render();syncNow(true);return}
