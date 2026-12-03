@@ -118,7 +118,7 @@ framboise:['Framboises','g',0],myrtille:['Myrtilles','g',0],cerise:['Cerises','g
 mangue:['Mangues','p',0],thym_frais:['Thym frais (botte)','p',0],romarin:['Romarin (botte)','p',0],menthe:['Menthe (botte)','p',0],coriandre:['Coriandre (botte)','p',0],
 pdt_grenaille:['Pommes de terre grenaille','g',0],champignon_brun:['Champignons bruns','g',0],laitue_romaine:['Laitue romaine','p',0],mais_epi:['Épis de maïs','p',0],
 hauts_cuisse:['Hauts de cuisse de poulet','p',1],roti_dinde:['Rôti de dinde','g',1],epaule_agneau:["Épaule d'agneau",'g',1],escalope_veau:['Escalopes de veau','g',1],
-boudin_blanc:['Boudin blanc','p',1],saucisse_toulouse:['Saucisses de Toulouse','p',1],saucisse_volaille:['Saucisses de volaille','p',1],poitrine_porc:['Poitrine de porc','g',1],
+boudin_blanc:['Boudin blanc','p',1],saucisse_toulouse:['Saucisses de Toulouse','p',1],saucisse_volaille:['Saucisses de volaille','p',1],saucisses_porc:['Saucisses de porc','p',1],saucisses_boeuf:['Saucisses de bœuf','p',1],saucisses_poulet:['Saucisses de poulet','p',1],poitrine_porc:['Poitrine de porc','g',1],
 bavette:['Bavette de bœuf','g',1],moules:['Moules','g',1],truite:['Truite','g',1],maquereau:['Maquereau','g',1],
 jambon_fume:['Jambon fumé','g',2],pate_campagne:['Pâté de campagne','g',2],saucisson:['Saucisson sec','g',2],salami:['Salami','g',2],
 ricotta:['Ricotta','g',3],gouda:['Gouda','g',3],emmental:['Emmental (bloc)','g',3],cheddar:['Cheddar','g',3],camembert:['Camembert','g',3],brie:['Brie','g',3],
@@ -906,8 +906,6 @@ const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').tr
 function defaults(){return{settings:{start:iso(new Date()),days:30,factor:1,soupDay:2},stock:[],banned:[],customRecipes:[],customIng:{},edits:{},plan:null,checked:{},seed:1,dirty:false,mod:0}}
 let S=defaults();
 try{const j=localStorage.getItem(LS);if(j){S=Object.assign(defaults(),JSON.parse(j));S.settings=Object.assign(defaults().settings,S.settings)}}catch(e){}
-const KEYLS='menusDuSoir.spoonKey';
-function getKey(){try{return(localStorage.getItem(KEYLS)||'').replace(/[^A-Za-z0-9_-]/g,'')}catch(e){return ''}}
 function saveRaw(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function save(){S.mod=Date.now();saveRaw();schedSync()}
 /* ---- synchronisation entre appareils (Gist GitHub secret) ---- */
@@ -1157,7 +1155,7 @@ function leftCard(){
   const l=useList(x.id),b=l[0];
   return`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${x.urgent?'⭐ ':''}${esc(x.g[0])}</b> : il reste ${fmtQty(x.left,x.g[1])} non utilisé(s) dans le menu<br>`+
   (b?`<span class="mut">Idée : ${esc(b.name)} (${l.length} recette(s) utilisent cet aliment)</span><div class="row" style="margin-top:6px"><button class="btn s p" data-act="placeSel" data-id="${b.id}">Placer cette recette</button><button class="btn s" data-act="useRec" data-i="${x.i}">Autres recettes</button></div>`
-  :`<span class="mut">Aucune recette ne contient cet aliment.</span><div class="row" style="margin-top:6px"><button class="btn s" data-act="newRec">➕ Ajouter une recette</button><button class="btn s" data-act="spModal">🔎 Chercher sur Spoonacular</button></div>`)+`</div>`}).join('')+`</div>`;
+  :`<span class="mut">Aucune recette ne contient cet aliment.</span><div class="row" style="margin-top:6px"><button class="btn s" data-act="newRec">➕ Ajouter une recette</button></div>`)+`</div>`}).join('')+`</div>`;
 }
 function useModal(i){
  const s=S.stock[i],g=s&&getIng(s.id);if(!g)return;const F=+S.settings.factor||1,l=useList(s.id);
@@ -1165,7 +1163,7 @@ function useModal(i){
  <p class="mut">En réserve : ${fmtQty(s.q,g[1])}${s.urgent?' · ⭐ à finir vite':''}</p>`+
  (l.length?l.map(r=>{const q=r.ing.find(x=>x[0]===s.id)[1]*F;return`<div class="pick" style="cursor:default"><div style="flex:1"><b>${esc(r.name)}</b><div class="mut">⏱ ${r.t} min · utilise ${fmtQty(q,g[1])}${q>=s.q?' (toute ta réserve)':''}</div></div>
   <button class="btn s" data-act="view" data-id="${r.id}">Voir</button><button class="btn s p" data-act="placeSel" data-id="${r.id}">Placer</button></div>`}).join('')
- :`<p>Aucune recette ne contient cet aliment. Ajoute la tienne ou importe-en une.</p><div class="row"><button class="btn p" data-act="newRec">➕ Ajouter une recette</button><button class="btn" data-act="spModal">🔎 Spoonacular</button></div>`));
+ :`<p>Aucune recette ne contient cet aliment. Ajoute la tienne.</p><div class="row"><button class="btn p" data-act="newRec">➕ Ajouter une recette</button></div>`));
 }
 function placeModal(id){
  const r=rec(id);if(!r)return;const soup=r.type==='soupe';
@@ -1187,7 +1185,7 @@ function syncUnit(){
 function viewRecettes(){
  const fl={tous:()=>true,four:r=>r.tags.includes('onepot'),poisson:r=>r.tags.includes('poisson'),rapide:r=>r.t<=30,soupe:r=>r.type==='soupe',moi:r=>r.custom,exclu:r=>S.banned.includes(r.id)};
  const all=[...dinners(),...soups()].filter(r=>recFilter==='exclu'?S.banned.includes(r.id):(!S.banned.includes(r.id)&&fl[recFilter](r)));
- let h=`<div class="row noprint"><button class="btn p" data-act="newRec">➕ Ajouter ma recette</button><button class="btn g" data-act="spModal">🔎 Chercher / importer (Spoonacular)</button></div><div class="chips" style="margin:10px 0">`+
+ let h=`<div class="row noprint"><button class="btn p" data-act="newRec">➕ Ajouter ma recette</button></div><div class="chips" style="margin:10px 0">`+
  [['tous','Toutes'],['four','One-pot four'],['poisson','Poisson'],['rapide','≤ 30 min'],['soupe','Soupes'],['moi','Les miennes'],['exclu','🗑️ Supprimées']].map(([k,l])=>`<button class="btn s ${recFilter===k?'p':''}" data-act="filt" data-id="${k}">${l}</button>`).join('')+'</div>';
  h+=`<p class="mut">${all.length} recette(s). Pas de saumon ni de légumineuses (ni soja) dans les recettes proposées. Une recette supprimée disparaît de la liste et du menu : tu peux la remettre dans « Supprimées ».</p><div class="grid">`+
  all.map(r=>{const b=S.banned.includes(r.id);return`<div class="card"><h3>${esc(r.name)}</h3><span class="badge">⏱ ${r.t} min</span><span class="badge">${r.type==='soupe'?'Soupe':'Éco '+stars(r.eco||2)}</span>${r.custom?'<span class="badge f">à moi</span>':''}${S.edits[r.id]?'<span class="badge f">modifiée</span>':''}
@@ -1205,11 +1203,8 @@ function viewReglages(){const st=S.settings;
  <div><label>Quantités</label><select id="rgFac">${[1,1.25,1.5].map(f=>`<option value="${f}" ${f==st.factor?'selected':''}>× ${f}${f==1?' (normal)':f==1.25?' (gros appétits)':' (très gros appétits)'}</option>`).join('')}</select></div>
  </div><p class="mut">Après un changement, régénère le menu. Règles appliquées : dimanche pizza (parents) + quiche (ados) hors courses · 1 soupe par semaine · 3 repas one-pot four maximum par semaine · poisson/scampis 1 fois max par semaine avec alternative pour les ados · semoule uniquement en couscous · un même plat ne revient pas dans le mois (tant que le choix le permet), jamais à moins de 15 jours d'écart.</p>
  <button class="btn p" data-act="saveSet">Enregistrer et régénérer</button></div>
- <h2>Clé Spoonacular</h2><div class="card"><div class="row"><div style="flex:1;min-width:220px"><label>Clé API</label><input type="password" id="spKey" name="spoonacular-api-key" value="${esc(getKey())}" placeholder="Colle ta clé ici" autocomplete="new-password" style="width:100%"></div>
- <div><label>&nbsp;</label><button class="btn p" data-act="saveKey">Enregistrer</button></div><div><label>&nbsp;</label><button class="btn d" data-act="delKey">Effacer</button></div></div>
- <p class="mut">${getKey()?'✅ Une clé est enregistrée.':'Aucune clé enregistrée.'} La clé reste uniquement dans ce navigateur : elle n'est pas dans le fichier de l'appli ni dans la sauvegarde exportée. Elle sert à chercher et importer des recettes (onglet Recettes).</p></div>
  <h2>Synchronisation entre appareils</h2><div class="card">${lsg(GH_TOK)?`<p>${esc(syncMsg||'Connecté.')}</p><div class="row"><button class="btn p" data-act="ghNow">🔄 Synchroniser maintenant</button><button class="btn d" data-act="ghOff">Déconnecter cet appareil</button></div>`:`<p class="mut">Pour retrouver le même menu, stock et recettes sur ton ordinateur et ton iPhone. Sur chaque appareil, colle le même jeton GitHub ci-dessous.</p><div class="row"><div style="flex:1;min-width:220px"><label>Jeton GitHub</label><input type="password" id="ghTok" placeholder="ghp_…" autocomplete="off" style="width:100%"></div><div><label>&nbsp;</label><button class="btn p" data-act="ghSave">Connecter</button></div></div>`}
- <details style="margin-top:8px"><summary><b>Comment créer le jeton ?</b></summary><ol class="mut"><li>Sur github.com, connecte-toi, puis Settings → Developer settings → Personal access tokens → <b>Tokens (classic)</b> → Generate new token (classic).</li><li>Donne un nom (ex. « Menus »), choisis une durée, coche <b>uniquement la case « gist »</b>.</li><li>Copie le jeton affiché (il ne s'affiche qu'une fois) et colle-le ici, sur chaque appareil.</li></ol><p class="mut">Tes données sont envoyées dans un « gist secret » de ton compte GitHub : il n'apparaît pas dans ton profil, mais toute personne qui connaîtrait son adresse pourrait le lire, et il n'est pas chiffré. Il contient ton menu, tes réserves et tes recettes, mais pas ta clé Spoonacular. Le jeton reste uniquement dans ce navigateur. Si les deux appareils changent sans se synchroniser, l'appli te demande quelle version garder.</p></details></div>
+ <details style="margin-top:8px"><summary><b>Comment créer le jeton ?</b></summary><ol class="mut"><li>Sur github.com, connecte-toi, puis Settings → Developer settings → Personal access tokens → <b>Tokens (classic)</b> → Generate new token (classic).</li><li>Donne un nom (ex. « Menus »), choisis une durée, coche <b>uniquement la case « gist »</b>.</li><li>Copie le jeton affiché (il ne s'affiche qu'une fois) et colle-le ici, sur chaque appareil.</li></ol><p class="mut">Tes données sont envoyées dans un « gist secret » de ton compte GitHub : il n'apparaît pas dans ton profil, mais toute personne qui connaîtrait son adresse pourrait le lire, et il n'est pas chiffré. Il contient ton menu, tes réserves et tes recettes. Le jeton reste uniquement dans ce navigateur. Si les deux appareils changent sans se synchroniser, l'appli te demande quelle version garder.</p></details></div>
  <h2>Sauvegarde</h2><div class="card"><p class="mut">Les données sont enregistrées dans ce navigateur. Fais une copie de temps en temps.</p><div class="row">
  <button class="btn" data-act="export">💾 Exporter</button><label class="btn" style="margin:0">📂 Importer<input type="file" id="imp" accept=".json" style="display:none"></label>
  <button class="btn d" data-act="reset">🗑️ Tout effacer</button></div></div>`;
@@ -1223,7 +1218,7 @@ function viewRecipe(id){
  <h2>Ingrédients</h2><ul>${r.ing.map(([i,q])=>{const g=getIng(i);return g?`<li>${fmtQty(Math.round(q*F*100)/100,g[1])} ${esc(g[0])}</li>`:''}).join('')}</ul>
  ${r.alt?`<div class="alt" style="background:#e0f2fe;padding:8px;border-radius:8px">👦 ${esc(r.alt)}</div>`:''}
  <h2>Préparation</h2><ol>${(r.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
- <p>🥦 ${esc(r.veg||VEG_DEF)}</p><p class="mut">Quantités indicatives, à ajuster à ton goût.</p>${r.src?`<p class="mut">Source : ${esc(r.src)} (via Spoonacular)</p>`:''}`);
+ <p>🥦 ${esc(r.veg||VEG_DEF)}</p><p class="mut">Quantités indicatives, à ajuster à ton goût.</p>`);
 }
 function changeModal(i){
  const d=S.plan[i];const ctx=buildCtx(S.plan,i,d.date);const rnd=rng(Date.now()%100000);
@@ -1240,119 +1235,6 @@ function soupModal(i){
  const d=S.plan[i];
  openModal(`<div class="row"><h3 style="flex:1">Choisir la soupe</h3><button class="btn s" data-act="close">✕</button></div>`+
  soups().filter(s=>!S.banned.includes(s.id)).map(s=>`<div class="pick" data-act="setSoup" data-i="${i}" data-id="${s.id}"><b>${esc(s.name)}</b>${s.fav?' ❤️':''}</div>`).join(''));
-}
-/* ---- Spoonacular : recherche + import ---- */
-const SP_URL='https://api.spoonacular.com';
-const BAD=/salmon|saumon|lentil|chickpea|garbanzo|\bbeans?\b|\bpeas?\b|\bsoy|tofu|peanut|edamame|hummus|lupin|semolina/i;
-const SP_EXCL='salmon,lentils,chickpeas,beans,peas,soy,tofu,peanut,semolina';
-const SKIPI=/\b(salt|water|ice)\b|^(black |ground |freshly ground )?(black )?pepper$|cooking spray/i;
-const EN2ID=[
-[/yellow zucchini/i,'courgette_jaune'],[/napa cabbage|chinese cabbage/i,'chou_chinois'],[/savoy cabbage/i,'chou_vert'],[/kohlrabi/i,'chou_rave'],[/oyster mushroom/i,'pleurotes'],[/porcini|ceps?\b/i,'cepes'],
-[/parsley/i,'persil_plat'],[/lemongrass/i,'citronnelle'],[/lovage/i,'liveche'],[/arugula|rocket/i,'mesclun'],[/iceberg/i,'laitue_iceberg'],[/radicchio/i,'trevise'],[/chicory|endive/i,'chicoree'],
-[/granny smith/i,'pomme_granny'],[/red grapes?|black grapes?/i,'raisin_noir'],[/grapes?\b/i,'raisin_blanc'],[/currant/i,'groseilles'],[/lychee/i,'litchis'],[/persimmon/i,'kakis'],[/papaya/i,'papaye'],
-[/passion fruit/i,'fruit_passion'],[/coconut(?! milk| cream)/i,'noix_coco'],[/cranberr/i,'cranberries'],[/chestnut/i,'chataignes'],[/quince/i,'coings'],
-[/chicken thigh/i,'cuisses_poulet_deso'],[/chicken tender|chicken strips/i,'aiguillettes_poulet'],[/turkey breast/i,'filet_dinde'],[/quail/i,'cailles'],[/guinea fowl/i,'pintade'],[/rump steak|rumsteak/i,'rumsteak'],
-[/sirloin|striploin/i,'faux_filet'],[/beef tenderloin|beef fillet/i,'filet_boeuf'],[/pork shoulder|pork neck/i,'echine_porc'],[/spare ribs|pork ribs/i,'travers_porc'],[/rack of lamb/i,'carre_agneau'],
-[/osso buco/i,'osso_buco'],[/veal chop/i,'cotes_veau'],[/\bsole\b/i,'sole'],[/whiting/i,'merlan'],[/halibut/i,'fletan'],[/monkfish/i,'lotte'],[/herring/i,'hareng'],[/fresh tuna|tuna steak/i,'thon_frais'],
-[/sea bass/i,'bar'],[/squid|calamari/i,'calamars'],[/scallop/i,'saint_jacques'],[/crab/i,'crabe'],[/langoustine/i,'langoustines'],[/cottage cheese/i,'cottage'],[/roquefort/i,'roquefort'],[/reblochon/i,'reblochon'],
-[/oat milk/i,'lait_avoine'],[/almond milk/i,'lait_amande'],[/whipped cream/i,'chantilly'],[/garam masala/i,'garam_masala'],[/ras el hanout/i,'ras_el_hanout'],[/cardamom/i,'cardamome'],[/\bcloves?\b(?! of garlic)/i,'girofle'],
-[/maple syrup/i,'sirop_erable'],[/agave/i,'sirop_agave'],[/gelatin/i,'gelatine'],[/cornstarch|corn starch/i,'maizena'],[/desiccated coconut|shredded coconut/i,'coco_rapee'],[/white chocolate/i,'chocolat_blanc'],
-[/milk chocolate/i,'chocolat_lait'],[/pistachio/i,'pistaches'],[/cashew/i,'noix_cajou'],[/pecan/i,'noix_pecan'],[/pine nut/i,'pignons'],[/flax/i,'graines_lin'],[/chia/i,'graines_chia'],[/pumpkin seed/i,'graines_courge'],
-[/dried apricot/i,'abricots_secs'],[/prune/i,'pruneaux'],[/\bdates?\b/i,'dattes'],[/dried cranberr/i,'canneberges_seches'],[/capers?\b/i,'capres'],[/black olive/i,'olives_noires'],[/green olive/i,'olives_vertes'],
-[/chicken stock|chicken broth/i,'fond_volaille'],[/beef stock|beef broth/i,'fond_brun'],[/vegetable stock|vegetable broth/i,'bouillon_legumes'],[/cornmeal|corn flour/i,'farine_mais'],[/buckwheat flour/i,'farine_sarrasin'],
-[/spelt flour/i,'farine_epeautre'],[/worcestershire/i,'worcestershire'],[/hot sauce|tabasco/i,'tabasco'],[/dijon/i,'moutarde_dijon'],[/curry paste/i,'pate_curry'],[/rice noodles/i,'nouilles_riz'],
-[/rigatoni/i,'rigatoni'],[/farfalle|bow ?tie/i,'farfalle'],[/linguine/i,'linguine'],[/pappardelle/i,'pappardelle'],[/shell pasta|conchiglie/i,'coquilles'],[/tapioca/i,'tapioca'],[/\bbrick\b|filo|phyllo/i,'pate_filo'],
-[/pak choi|bok choy/i,'pak_choi'],[/romanesco/i,'romanesco'],[/\bfigs?\b/i,'figues'],[/plum/i,'prunes'],[/pomegranate/i,'grenade'],[/watermelon/i,'pasteque'],[/blackberr/i,'mures'],
-[/sorrel/i,'oseille'],[/\bdill\b/i,'aneth'],[/tarragon/i,'estragon'],[/\bsage\b/i,'sauge'],[/chervil/i,'cerfeuil'],[/shiitake/i,'shiitake'],[/chanterelle/i,'girolles'],
-[/duck breast|magret/i,'magret_canard'],[/duck leg/i,'cuisses_canard'],[/rabbit/i,'lapin'],[/ribeye|entrecote/i,'entrecote'],[/leg of lamb|lamb leg/i,'gigot_agneau'],[/lamb chop/i,'cote_agneau'],
-[/pork tenderloin/i,'filet_mignon'],[/pork belly/i,'poitrine_porc'],[/sea bream|dorade/i,'dorade'],[/haddock/i,'haddock'],[/rhubarb/i,'rhubarbe'],[/jerusalem artichoke/i,'topinambours'],
-[/ground ginger|ginger powder/i,'gingembre_poudre'],[/ground coriander/i,'coriandre_moulue'],[/allspice/i,'quatre_epices'],[/espelette/i,'espelette'],[/dried parsley/i,'persil_seche'],[/dried basil/i,'basilic_seche'],
-[/apple cider vinegar|cider vinegar/i,'vinaigre_cidre'],[/wine vinegar/i,'vinaigre_vin'],[/balsamic/i,'balsamique'],[/vinegar/i,'vinaigre'],[/almond/i,'amandes'],[/hazelnut/i,'noisettes'],[/walnut/i,'noix'],
-[/sesame/i,'sesame'],[/sunflower seed/i,'graines_tournesol'],[/panko/i,'panko'],[/\byeast\b/i,'levure_boulanger'],[/baking soda|bicarbonate/i,'bicarbonate'],[/vanilla/i,'vanille'],
-[/chocolate chip/i,'pepites_choc'],[/condensed milk/i,'lait_concentre'],[/corn ?flakes/i,'cornflakes'],[/muesli|granola/i,'muesli'],[/burrata/i,'burrata'],[/comte/i,'comte'],[/gorgonzola|blue cheese/i,'gorgonzola'],
-[/whole milk/i,'lait_entier'],[/skim milk|skimmed milk/i,'lait_ecreme'],[/semi-skimmed/i,'lait_demi'],[/skyr/i,'skyr'],[/margarine/i,'margarine'],[/jasmine rice/i,'riz_jasmin'],[/buckwheat/i,'sarrasin'],[/millet/i,'millet'],
-[/prosciutto|parma ham/i,'jambon_parme'],[/mortadella/i,'mortadelle'],[/rillettes/i,'rillettes'],[/bagel/i,'bagels'],
-[/garlic powder/i,'ail_poudre'],[/smoked paprika/i,'paprika_fume'],[/paprika/i,'paprika'],[/chil(i|e|li) (powder|flakes)|cayenne/i,'piment_poudre'],[/chil(i|e|li)/i,'piment'],
-[/cumin/i,'cumin'],[/cinnamon/i,'cannelle'],[/nutmeg/i,'muscade'],[/oregano/i,'origan'],[/bay leaf|bay leaves/i,'laurier'],[/turmeric/i,'curcuma'],[/cilantro|coriander/i,'coriandre'],
-[/\bmint\b/i,'menthe'],[/rosemary/i,'romarin'],[/thyme/i,'thym_frais'],[/\blimes?\b/i,'citron_vert'],[/grapefruit/i,'pamplemousse'],[/strawberr/i,'fraise'],[/raspberr/i,'framboise'],
-[/blueberr/i,'myrtille'],[/cherr/i,'cerise'],[/peach/i,'peche'],[/apricot/i,'abricot'],[/\bmelon\b/i,'melon'],[/pineapple/i,'ananas'],[/mango/i,'mangue'],[/artichoke/i,'artichaut'],
-[/asparagus/i,'asperge'],[/chard/i,'blette'],[/kale/i,'chou_kale'],[/watercress/i,'cresson'],[/romaine/i,'laitue_romaine'],[/baby potato|new potato/i,'pdt_grenaille'],
-[/greek yogh?urt/i,'yaourt_grec'],[/whole ?wheat flour/i,'farine_complete'],[/brown rice/i,'riz_complet'],[/barley/i,'orge'],[/spelt/i,'epeautre'],[/ravioli/i,'ravioli'],[/tortellini/i,'tortellini'],
-[/cannelloni/i,'cannelloni'],[/veal/i,'escalope_veau'],[/lamb/i,'epaule_agneau'],[/mussel/i,'moules'],[/trout/i,'truite'],[/mackerel/i,'maquereau'],[/chocolate/i,'chocolat'],[/cocoa/i,'cacao'],
-[/\bjam\b/i,'confiture'],[/raisins?\b/i,'raisins_secs'],[/ancienne|whole grain mustard/i,'moutarde_ancienne'],[/cornichon|gherkin|pickle/i,'cornichons'],[/barbecue sauce|bbq sauce/i,'sauce_bbq'],
-[/coconut milk/i,'lait_coco'],[/tomato (paste|puree)/i,'concentre'],[/(canned|diced|crushed|chopped) tomato|tomato sauce|passata/i,'tomates_conc'],
-[/sweet potato/i,'patate_douce'],[/eggplant|aubergine/i,'aubergine'],[/spinach/i,'epinards'],[/red cabbage/i,'chou_rouge'],[/cabbage/i,'chou_blanc'],
-[/parmesan/i,'parmesan'],[/feta/i,'feta'],[/yogh?urt/i,'yaourt'],[/creme fraiche|sour cream/i,'creme_fraiche'],[/mascarpone/i,'mascarpone'],[/basmati/i,'riz_basmati'],[/bulgur/i,'boulgour'],
-[/quinoa/i,'quinoa'],[/\boats\b/i,'flocons'],[/honey/i,'miel'],[/ketchup/i,'ketchup'],[/pesto/i,'pesto'],[/\bolives?\b(?! oil)/i,'olives'],[/ground pork|minced pork/i,'hache_porc'],
-[/chicken wing/i,'ailes_poulet'],[/whole chicken/i,'poulet_entier'],[/pork chop/i,'cote_porc'],[/red onion/i,'oignon_rouge'],[/spring onion|scallion|green onion/i,'oignon_nouveau'],[/shallot/i,'echalote'],
-[/parsley/i,'persil'],[/basil/i,'basilic'],[/chives/i,'ciboulette'],[/ginger/i,'gingembre'],[/\bapples?\b/i,'pomme'],[/\bpears?\b/i,'poire'],[/avocado/i,'avocat'],[/kiwi/i,'kiwi'],[/celery/i,'celeri_branche'],[/potato/i,'pdt'],[/carrot/i,'carotte'],[/onion|shallot/i,'oignon'],[/garlic/i,'ail'],[/zucchini|courgette/i,'courgette'],[/leek/i,'poireau'],
-[/bell pepper|red pepper|green pepper|yellow pepper|capsicum/i,'poivron'],[/tomato/i,'tomate'],[/mushroom/i,'champignon'],[/broccoli/i,'brocoli'],[/pumpkin|butternut/i,'potiron'],
-[/cauliflower/i,'chou_fleur'],[/cucumber/i,'concombre'],[/lettuce/i,'salade'],[/endive|chicory/i,'chicon'],[/lemon/i,'citron'],[/corn/i,'mais'],
-[/ground beef|minced beef|beef mince|ground meat/i,'hache'],[/chicken breast/i,'poulet'],[/drumstick/i,'pilons'],[/sausage/i,'saucisses'],[/bacon|lardons|pancetta/i,'lardons'],
-[/turkey/i,'dinde'],[/pork (loin|tenderloin|fillet)|pork/i,'porc'],[/\b(cod|haddock|hake|pollock|tilapia|white fish)\b/i,'poisson'],[/shrimp|prawn/i,'scampis'],[/\bham\b/i,'jambon'],
-[/mozzarella/i,'mozza'],[/(heavy|double|single|whipping|cooking)? ?cream/i,'creme'],[/butter/i,'beurre'],[/cheese|parmesan|gruyere|cheddar|emmental/i,'fromage'],
-[/\bmilk\b/i,'lait'],[/\beggs?\b/i,'oeuf'],[/spaghetti/i,'spaghetti'],[/pasta|penne|macaroni|fusilli|tagliatelle/i,'pates'],[/lasagn/i,'lasagne'],[/\brice\b/i,'riz'],
-[/couscous/i,'couscous'],[/flour/i,'farine'],[/breadcrumb/i,'chapelure'],[/bouillon|stock cube/i,'bouillon'],[/\boil\b/i,'huile'],[/mustard/i,'moutarde'],
-[/tortilla|wrap/i,'tortilla'],[/gnocchi/i,'gnocchi'],[/tuna/i,'thon'],[/puff pastry/i,'pate_feuil'],[/baking powder/i,'levure']];
-async function spFetch(path,params){
- const k=getKey();if(!k)throw new Error('Aucune clé enregistrée : ajoute-la dans Réglages.');
- const u=new URL(SP_URL+path);Object.entries(params).forEach(([a,b])=>u.searchParams.set(a,b));u.searchParams.set('apiKey',k);
- let r;try{r=await fetch(u)}catch(e){throw new Error('Connexion impossible (internet ? ou le service refuse les appels depuis ce fichier).')}
- if(r.status===401||r.status===403)throw new Error('Clé refusée par Spoonacular (erreur '+r.status+', clé de '+k.length+' caractères) : recolle-la dans Réglages.');
- if(r.status===402)throw new Error('Quota journalier de ta clé dépassé : réessaie demain.');
- if(r.status===429)throw new Error('Trop de demandes : attends une minute.');
- if(!r.ok)throw new Error('Erreur Spoonacular ('+r.status+').');
- return r.json();
-}
-function spPrefill(d){
- const sv=+d.servings>0?+d.servings:4,f=4/sv,rows=[],flags=[],unk=[];
- (d.extendedIngredients||[]).forEach(e=>{
-  const nm=e.nameClean||e.name||e.originalName||'';
-  if(BAD.test(nm)||BAD.test(e.originalName||''))flags.push(nm);
-  if(SKIPI.test(nm.trim()))return;
-  const m=(e.measures&&e.measures.metric)||{amount:e.amount,unitShort:e.unit};
-  let q=+m.amount||0,u=String(m.unitShort||'').toLowerCase().replace(/\.$/,'');
-  let bu;
-  if(u==='g')bu='g';else if(u==='kg'){q*=1000;bu='g'}else if(u==='ml')bu='ml';else if(u==='l'){q*=1000;bu='ml'}
-  else if(u==='tbsp'||u==='tbsps'){q*=15;bu='ml'}else if(u==='tsp'||u==='tsps'){q*=5;bu='ml'}else bu='p';
-  q=Math.round(q*f*10)/10;if(bu!=='p')q=Math.round(q/5)*5||5;
-  let name=nm,mapped=false;
-  for(const [re,id] of EN2ID){if(re.test(nm)){if(id&&!getIng(id))continue;if(id&&getIng(id)&&getIng(id)[1]===bu){name=getIng(id)[0];mapped=true}break}}
-  if(!mapped)unk.push(nm);
-  rows.push({n:name,q,u:bu});
- });
- let steps=[];
- if(d.analyzedInstructions&&d.analyzedInstructions[0])steps=d.analyzedInstructions[0].steps.map(s=>s.step);
- else if(d.instructions)steps=String(d.instructions).replace(/<[^>]+>/g,'\n').split(/\n+/).map(x=>x.trim()).filter(Boolean);
- return{name:d.title||'',type:'plat',t:+d.readyInMinutes||30,rows,steps,src:d.sourceUrl||d.spoonacularSourceUrl||'',flags,unk,
-  note:`Recette importée de Spoonacular, <b>pour ${sv} portion(s) ramenée(s) à 4</b>. Texte en anglais : relis, traduis si besoin.`+
-  (unk.length?`<br>⚠️ Ingrédients pas reconnus (ils resteront séparés de ton catalogue tant que tu ne mets pas le nom français du catalogue) : <i>${unk.map(esc).join(', ')}</i>.`:'')+
-  (flags.length?`<br>🚫 Attention, contient : <b>${flags.map(esc).join(', ')}</b> (saumon, légumineuse, soja ou semoule).`:'')};
-}
-function spModal(){
- openModal(`<div class="row"><h3 style="flex:1">🔎 Spoonacular</h3><button class="btn s" data-act="close">✕</button></div>
- <h2>Chercher une recette</h2><div class="row"><input id="spQ" placeholder="en anglais, ex. chicken pasta" style="flex:1;min-width:180px">
- <select id="spT"><option value="45">≤ 45 min</option><option value="30">≤ 30 min</option><option value="0">Peu importe</option></select><button class="btn p" data-act="spSearch">Chercher</button></div>
- <p class="mut">Sont exclus d'office : saumon, légumineuses, soja, semoule.</p><div id="spRes"></div>
- <h2>Importer depuis un lien</h2><div class="row"><input id="spU" placeholder="https://…" style="flex:1;min-width:180px"><button class="btn p" data-act="spImport">Importer</button></div><div id="spMsg" class="mut"></div>`);
-}
-let spResults=[];
-async function spSearch(){
- const q=$('#spQ').value.trim(),box=$('#spRes');if(!q){toast('Écris ce que tu cherches');return}
- box.innerHTML='<p class="mut">Recherche…</p>';
- try{const p={query:q,number:10,type:'main course',addRecipeInformation:'true',instructionsRequired:'true',fillIngredients:'true',excludeIngredients:SP_EXCL};
-  if(+$('#spT').value)p.maxReadyTime=$('#spT').value;
-  const r=await spFetch('/recipes/complexSearch',p);spResults=r.results||[];
-  box.innerHTML=spResults.length?spResults.map((d,i)=>`<div class="pick" data-act="spPick" data-i="${i}">${d.image?`<img src="${esc(d.image)}" alt="" width="64" height="48" style="border-radius:6px;object-fit:cover">`:''}<div style="flex:1"><b>${esc(d.title)}</b><div class="mut">⏱ ${d.readyInMinutes||'?'} min · ${d.servings||'?'} portions</div></div></div>`).join(''):'<p class="mut">Aucun résultat : essaie d\'autres mots (en anglais).</p>';
- }catch(e){box.innerHTML='<div class="banner">'+esc(e.message)+'</div>'}
-}
-async function spImport(){
- const u=$('#spU').value.trim(),m=$('#spMsg');if(!/^https?:\/\//i.test(u)){toast('Colle un lien qui commence par http');return}
- m.textContent='Import en cours…';
- try{const d=await spFetch('/recipes/extract',{url:u,analyze:'true'});
-  if(!d.extendedIngredients||!d.extendedIngredients.length){m.innerHTML='<div class="banner">Aucun ingrédient trouvé sur cette page.</div>';return}
-  const pf=spPrefill(d);if(!pf.src)pf.src=u;recForm(pf);
- }catch(e){m.innerHTML='<div class="banner">'+esc(e.message)+'</div>'}
 }
 /* ---- formulaire de recette (manuel ou pré-rempli) ---- */
 let curSrc='',curEdit=null;
@@ -1467,24 +1349,18 @@ document.addEventListener('click',e=>{
  case'resetRec':if(!confirm('Rétablir la recette d\'origine ?'))return;delete S.edits[id];refreshRec();save();closeModal();render();toast('Recette d\'origine rétablie : courses mises à jour');return;
  case'delRow':b.closest('.fmRow').remove();return;
  case'newRec':recForm();return;
- case'spModal':spModal();return;
- case'spSearch':spSearch();return;
- case'spImport':spImport();return;
- case'spPick':{const d=spResults[i];if(d)recForm(spPrefill(d));return}
  case'addRow':addRow();return;
  case'saveRec':saveRec();return;
  case'delRec':if(!confirm('Supprimer cette recette ?'))return;S.customRecipes=S.customRecipes.filter(r=>r.id!==id);refreshRec();fixMissing();save();render();return;
  case'saveSet':{const st=S.settings;st.start=$('#rgStart').value||st.start;st.days=Math.min(31,Math.max(7,+$('#rgDays').value||30));st.soupDay=+$('#rgSoup').value;st.factor=+$('#rgFac').value;
   S.plan=(S.plan||[]).filter(d=>d.locked&&d.date>=st.start&&d.date<=addDays(st.start,st.days-1));generate();tab='menu';render();toast('Menu régénéré ✔');return}
- case'saveKey':{const v=$('#spKey').value.replace(/[^A-Za-z0-9_-]/g,'');try{if(v)localStorage.setItem(KEYLS,v);else localStorage.removeItem(KEYLS)}catch(x){toast('Impossible d\'enregistrer la clé');return}render();toast(v?'Clé enregistrée ✔':'Clé effacée');return}
- case'delKey':try{localStorage.removeItem(KEYLS)}catch(x){}render();toast('Clé effacée');return;
  case'export':{const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a2.download='menus-du-soir-sauvegarde.json';a2.click();return}
  case'ghSave':{const v=(document.getElementById('ghTok').value||'').trim();if(!v){toast('Colle ton jeton');return}lss(GH_TOK,v);lss(GH_ID,null);lss(GH_BASE,null);syncMsg='Connexion…';render();syncNow(true);return}
  case'ghNow':syncMsg='Synchronisation…';render();syncNow(true);return;
  case'ghOff':if(confirm('Déconnecter cet appareil ? Tes données restent ici et sur GitHub.')){lss(GH_TOK,null);lss(GH_ID,null);lss(GH_BASE,null);syncMsg='';render()}return;
  case'syncKeep':closeModal();S.mod=Date.now();saveRaw();pendingRemote=null;remotePut().then(()=>{syncMsg='✅ Version de cet appareil envoyée';toast('Version de cet appareil gardée');render()}).catch(e=>{syncMsg='❌ '+e.message;render()});return;
  case'syncTake':closeModal();if(pendingRemote){applyRemote(pendingRemote);pendingRemote=null;syncMsg='✅ Version de l\'autre appareil récupérée';toast('Version de l\'autre appareil récupérée')}return;
- case'reset':if(confirm('Tout effacer (réserves, menu, recettes ajoutées) ? La clé Spoonacular est conservée.')){S=defaults();refreshRec();save();render()}return;
+ case'reset':if(confirm('Tout effacer (réserves, menu, recettes ajoutées) ?')){S=defaults();refreshRec();save();render()}return;
  }
 });
 document.addEventListener('change',e=>{
