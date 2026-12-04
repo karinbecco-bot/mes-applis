@@ -1453,8 +1453,20 @@ function changeModal(i){
  const why=r=>stockScore(r,ctx)>1.5?'🥫 utilise tes réserves':'';
  openModal(`<div class="row"><h3 style="flex:1">Changer le repas du ${longDate(d.date)}</h3><button class="btn s" data-act="close">✕</button></div>
  <div class="row" style="margin:8px 0"><button class="btn p" data-act="rand" data-i="${i}">🎲 Au hasard</button>${dow(d.date)===0?`<button class="btn" data-act="setSun" data-i="${i}">🍕 Pizza + quiche</button>`:''}</div>
- <h2>Suggestions</h2>${top.map(x=>row(x.r,why(x.r))).join('')}
- <h2>Toutes les recettes</h2>${rk.slice(6).sort((a,b)=>a.r.name.localeCompare(b.r.name,'fr')).map(x=>row(x.r,why(x.r))).join('')}`);
+ <input id="chgQ" type="search" placeholder="🔍 Chercher une recette ou un ingrédient (ex. burger, poisson, riz)" autocomplete="off" style="width:100%;margin:6px 0" aria-label="Chercher une recette">
+ <div id="chgList"></div>`);
+ const norm1=t=>fold(t).split(/[^a-z0-9]+/).filter(Boolean).map(w=>w.length>4?w.replace(/[sx]$/,''):w);
+ const hay=new Map(rk.map(x=>[x.r.id,norm1(x.r.name+' '+x.r.ing.map(([k])=>{const g=getIng(k);return g?g[0]:''}).join(' '))]));
+ const draw=q=>{
+  const box=$('#chgList');if(!box)return;
+  const toks=norm1(q);
+  if(!toks.length){box.innerHTML=`<h2>Suggestions</h2>${top.map(x=>row(x.r,why(x.r))).join('')}
+ <h2>Toutes les recettes</h2>${rk.slice(6).sort((a,b)=>a.r.name.localeCompare(b.r.name,'fr')).map(x=>row(x.r,why(x.r))).join('')}`;return}
+  const m=rk.filter(x=>{const w=hay.get(x.r.id);return toks.every(t=>w.some(h=>h.startsWith(t)||(h.length>=5&&t.endsWith(h))))}).sort((a,b)=>a.r.name.localeCompare(b.r.name,'fr'));
+  box.innerHTML=m.length?`<h2>${m.length} recette${m.length>1?'s':''} trouvée${m.length>1?'s':''}</h2>${m.map(x=>row(x.r,why(x.r))).join('')}`:'<p class="mut">Aucune recette trouvée. Essaie un autre mot.</p>';
+ };
+ draw('');
+ $('#chgQ').addEventListener('input',e=>draw(e.target.value));
 }
 /* ---- formulaire de recette (manuel ou pré-rempli) ---- */
 let curSrc='',curEdit=null;
@@ -1492,7 +1504,11 @@ function saveRec(){
   if(!n||!(q>0))continue;
   const mult=(u==='kg'||u==='L')?1000:1,base=(u==='g'||u==='kg')?'g':(u==='ml'||u==='L')?'ml':'p';
   let id=findIng(n);
-  if(id){const cu=getIng(id)[1];if(cu!==base){toast('« '+getIng(id)[0]+' » se compte en '+UL[cu]+' : change l\'unité');return}}
+  if(id){const g0=getIng(id),cu=g0[1];if(cu!==base){
+   const al=id.replace(/__[a-z]+$/,'')+'__'+base,orig=getIng(id.replace(/__[a-z]+$/,''))||g0,nm=orig[0].replace(/ \((à la pièce|au poids|en volume)\)$/,'');
+   if(orig[1]===base)id=id.replace(/__[a-z]+$/,'');
+   else{if(!S.customIng[al])S.customIng[al]=[nm+(base==='p'?' (à la pièce)':base==='g'?' (au poids)':' (en volume)'),base,orig[2]];id=al}
+  }}
   else{id='x_'+norm(n).replace(/[^a-z0-9]+/g,'_');if(!S.customIng[id])S.customIng[id]=[n,base,7]}
   const ex=ing.find(x=>x[0]===id);if(ex)ex[1]+=q*mult;else ing.push([id,q*mult]);
  }
