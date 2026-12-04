@@ -1573,7 +1573,7 @@ function changeModal(i){
   const toks=norm1(q);
   if(!toks.length){box.innerHTML=`<h2>Suggestions</h2>${top.map(x=>row(x.r,why(x.r))).join('')}
  <h2>Toutes les recettes</h2>${rk.slice(6).sort((a,b)=>a.r.name.localeCompare(b.r.name,'fr')).map(x=>row(x.r,why(x.r))).join('')}`;return}
-  const m=rk.filter(x=>{const w=hay.get(x.r.id);return toks.every(t=>w.some(h=>h.startsWith(t)||(h.length>=5&&t.endsWith(h))))}).sort((a,b)=>a.r.name.localeCompare(b.r.name,'fr'));
+  const m=rk.filter(x=>{const w=hay.get(x.r.id);return toks.every(t=>w.some(h=>h.startsWith(t)||(h.length>=5&&t.endsWith(h))||(t.length>=3&&[['hamburger','burger'],['cheeseburger','burger'],['hotdog','hot']].some(([k,v])=>k.startsWith(t)&&h.startsWith(v)))))}).sort((a,b)=>a.r.name.localeCompare(b.r.name,'fr'));
   box.innerHTML=m.length?`<h2>${m.length} recette${m.length>1?'s':''} trouvée${m.length>1?'s':''}</h2>${m.map(x=>row(x.r,why(x.r))).join('')}`:'<p class="mut">Aucune recette trouvée. Essaie un autre mot.</p>';
  };
  draw('');
