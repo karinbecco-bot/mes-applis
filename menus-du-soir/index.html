@@ -1249,7 +1249,7 @@ function generate(){
  for(let i=0;i<st.days;i++){
   const date=addDays(st.start,i),w=dow(date);
   let day;
-  if(old[date]&&old[date].off)day={date,rid:null,sun:null,locked:false,off:true};
+  if(old[date]&&old[date].off)day={date,rid:null,sun:null,locked:false,off:true,label:old[date].label||''};
   else if(old[date]&&old[date].locked&&(old[date].rid?rec(old[date].rid):true))day={...old[date]};
   else{day={date,rid:null,sun:null,locked:false};
    if(w===0)day.sun=(sun+S.seed)%SUNDAYS.length;
@@ -1308,7 +1308,7 @@ function viewMenu(){
 }
 function dayCard(d,i){
  let body='';
- if(d.off){body=`<div class="sun" style="background:#ece7e1">🚫 <b>Pas de repas à la maison</b><div class="mut">Resto, sortie… : rien n'est compté dans la liste de courses.</div></div>`}
+ if(d.off){body=`<div class="sun" style="background:#ece7e1">🚫 <b>${d.label?esc(d.label):'Pas de repas à la maison'}</b><div class="mut">${d.label?'Pas de repas à la maison : ':''}Rien n'est compté dans la liste de courses.</div></div>`}
  else if(d.sun!=null){const v=SUNDAYS[d.sun];
   body=`<div class="sun">🍕 <b>${esc(v.p)}</b> (parents)<br>🥧 <b>${esc(v.q)}</b> (ados)<div class="mut">Dimanche : non compté dans la liste de courses.</div></div>`}
  else{const r=d.rid?rec(d.rid):null;
@@ -1318,7 +1318,7 @@ function dayCard(d,i){
   ${r.alt?`<div class="alt">👦 ${esc(r.alt)}</div>`:''}<div class="veg">🥦 ${esc(r.veg||VEG_DEF)}</div>`}
  return`<div class="card day ${d.locked?'lock':''} ${d.off?'off':''}"><div class="date">${longDate(d.date)}</div>${body}
  <div class="row noprint" style="margin-top:8px">
- ${d.off?`<button class="btn s p" data-act="on" data-i="${i}">Remettre un repas</button>`:''}
+ ${d.off?`<button class="btn s p" data-act="on" data-i="${i}">Remettre un repas</button><button class="btn s" data-act="off" data-i="${i}">✏️ Modifier le texte</button>`:''}
  ${d.rid?`<button class="btn s" data-act="view" data-id="${d.rid}">📖 Recette</button>`:''}
  <button class="btn s ${d.off?'':'p'}" data-act="chg" data-i="${i}">${d.off?'Choisir un repas':'Changer'}</button>
  ${d.off?'':`<button class="btn s" data-act="off" data-i="${i}" title="Resto, sortie : pas de repas ce soir">🚫 Pas de repas</button>`}
@@ -1398,7 +1398,7 @@ function placeModal(id){
  openModal(head+`<p class="mut">Le repas de ce jour sera remplacé. Les jours 🔒 sont exclus.</p>`+
   S.plan.map((d,i)=>{
    if(d.locked)return'';
-   const cur=(d.off?'🚫 pas de repas':d.sun!=null?'🍕 Pizza + quiche':(d.rid&&rec(d.rid)?rec(d.rid).name:'—'));
+   const cur=(d.off?'🚫 '+(d.label||'pas de repas'):d.sun!=null?'🍕 Pizza + quiche':(d.rid&&rec(d.rid)?rec(d.rid).name:'—'));
    return`<div class="pick" data-act="setRec" data-i="${i}" data-id="${id}"><div style="flex:1"><b>${longDate(d.date)}</b><div class="mut">remplace : ${esc(cur)}</div></div></div>`}).join(''));
 }
 function syncUnit(){
@@ -1444,6 +1444,15 @@ function viewRecipe(id){
  ${r.alt?`<div class="alt" style="background:#e0f2fe;padding:8px;border-radius:8px">👦 ${esc(r.alt)}</div>`:''}
  <h2>Préparation</h2><ol>${(r.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
  <p>🥦 ${esc(r.veg||VEG_DEF)}</p><p class="mut">Sel, poivre et épices : à ton goût. Quantités indicatives, à ajuster.</p>`);
+}
+function offModal(i){
+ const d=S.plan[i];
+ openModal(`<div class="row"><h3 style="flex:1">Pas de repas le ${longDate(d.date)}</h3><button class="btn s" data-act="close">✕</button></div>
+ <p class="mut">Écris ce qui est prévu (facultatif). Rien ne sera compté dans la liste de courses.</p>
+ <input id="offTxt" maxlength="60" placeholder="Ex. Restaurant" value="${esc(d.label||'')}" style="width:100%;margin:6px 0" autocomplete="off">
+ <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">${['Restaurant','Chez des amis','Chez la famille','Sortie','Anniversaire'].map(x=>`<button class="btn s" type="button" data-act="offChip" data-id="${x}">${x}</button>`).join('')}</div>
+ <button class="btn p" data-act="offOk" data-i="${i}">Valider</button>`);
+ setTimeout(()=>{const q=$('#offTxt');if(q)q.focus()},50);
 }
 function changeModal(i){
  const d=S.plan[i];const ctx=buildCtx(S.plan,i,d.date);const rnd=rng(Date.now()%100000);
@@ -1548,10 +1557,12 @@ document.addEventListener('click',e=>{
  case'gen':if(P&&P.length&&!confirm('Remplacer le menu actuel ? (Les jours 🔒 et « sans repas » sont conservés)'))return;generate();tab='menu';render();toast('Menu généré ✔');return;
  case'view':viewRecipe(id);return;
  case'chg':changeModal(i);return;
- case'off':P[i].off=true;P[i].rid=null;P[i].sun=null;P[i].locked=false;save();render();toast('Jour sans repas : retiré du menu et de la liste de courses');return;
- case'on':{P[i].off=false;if(dow(P[i].date)===0)P[i].sun=(S.seed+i)%SUNDAYS.length;else P[i].rid=pickRecipe(buildCtx(P,i,P[i].date),rng(Date.now()%100000));save();render();toast('Repas remis : liste de courses mise à jour');return}
- case'setRec':P[i].off=false;P[i].rid=id;P[i].sun=null;save();closeModal();render();toast('Ajouté au '+longDate(P[i].date)+' : liste de courses mise à jour');return;
- case'setSun':P[i].off=false;P[i].rid=null;P[i].sun=0;save();closeModal();render();return;
+ case'off':offModal(i);return;
+ case'offChip':{const q=$('#offTxt');if(q){q.value=id;q.focus()}return}
+ case'offOk':{const q=$('#offTxt');P[i].off=true;P[i].label=(q?q.value:'').trim().slice(0,60);P[i].rid=null;P[i].sun=null;P[i].locked=false;save();closeModal();render();toast('Jour sans repas : retiré du menu et de la liste de courses');return}
+ case'on':{P[i].off=false;delete P[i].label;if(dow(P[i].date)===0)P[i].sun=(S.seed+i)%SUNDAYS.length;else P[i].rid=pickRecipe(buildCtx(P,i,P[i].date),rng(Date.now()%100000));save();render();toast('Repas remis : liste de courses mise à jour');return}
+ case'setRec':P[i].off=false;delete P[i].label;P[i].rid=id;P[i].sun=null;save();closeModal();render();toast('Ajouté au '+longDate(P[i].date)+' : liste de courses mise à jour');return;
+ case'setSun':P[i].off=false;delete P[i].label;P[i].rid=null;P[i].sun=0;save();closeModal();render();return;
  case'rand':{const l=rankDinners(buildCtx(P,i,P[i].date),rng(Date.now()%100000),true).filter(x=>x.r.id!==P[i].rid);if(l.length){P[i].off=false;P[i].rid=l[Math.floor(Math.random()*Math.min(5,l.length))].r.id;P[i].sun=null;save();closeModal();render()}return}
  case'dislike':{const r=rec(P[i].rid);if(!confirm('Ne plus jamais proposer « '+r.name+' » ?'))return;
   if(!S.banned.includes(r.id))S.banned.push(r.id);
