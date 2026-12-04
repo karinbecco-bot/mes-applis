@@ -1261,16 +1261,25 @@ const dinners=()=>[...RECIPES,...S.customRecipes.filter(r=>r.type==='plat')].map
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 const fold=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+/* familles d'ingrédients : taper « fromage » propose toutes les sortes */
+const CATX={
+ fromage:['fromage','fromage_tr','mozza','fromage_blanc','mascarpone','parmesan','gruyere','feta','chevre','fromage_tartiner','raclette','ricotta','gouda','emmental','cheddar','camembert','brie','burrata','comte','herve','gorgonzola','mimolette','fromage_fondu','mozza_boule','mozza_rapee','parmesan_rape','reblochon','roquefort','edam','maasdam','fromage_herbes','cottage','fromage_blanc_0','brebis','chimay'],
+ poisson:['poisson','scampis','thon','pangasius','bat_poisson','moules','truite','maquereau','dos_cabillaud','haddock','crevettes_grises','dorade','cabillaud_surg','colin_surg','crevettes_surg','sole','merlan','fletan','lotte','rouget','sardines_fraiches','hareng','thon_frais','tilapia','sardines_huile','maquereau_boite','bar'],
+ pates:['spaghetti','pates','lasagne','tagliatelles','fusilli','coquillettes','vermicelles','nouilles','cannelloni','tortellini','ravioli','pates_completes','pates_alphabet','coquilles','rigatoni','farfalle','linguine','pappardelle','lasagnes_fraiches','pates_oeufs','spaetzle','pates_singluten']};
+function catKeys(id){const o=[];for(const k in CATX)if(CATX[k].includes(id))o.push(k);const g=ING[id];
+ if(g){if(g[2]===2)o.push('charcuterie');if(g[2]===1&&!CATX.poisson.includes(id))o.push('viande');
+  if(g[2]===6&&(/^pains?(_|$)/.test(id)||['petit_pain','petits_pains','baguette','pistolets','pita','naan','bagels','pains_lait','pains_chocolat'].includes(id)))o.push('pain')}
+ return o}
 let acInput=null,acItems=[],acSel=-1;
 function acList(q){
  q=fold(q);if(!q)return[];
  const toks=q.split(/[^a-z0-9]+/).filter(Boolean).map(t=>t.length>4?t.replace(/[sx]$/,''):t);
- const all=allIngNames().map(x=>{const f=fold(x[1]);return{n:x[1],f,w:f.split(/[^a-z0-9]+/).filter(Boolean)}}).sort((a,b)=>a.f.localeCompare(b.f,'fr'));
+ const all=allIngNames().map(x=>{const f=fold(x[1]);return{n:x[1],f,w:f.split(/[^a-z0-9]+/).filter(Boolean).concat(catKeys(x[0]))}}).sort((a,b)=>a.f.localeCompare(b.f,'fr'));
  const word=x=>toks.length&&toks.every(t=>x.w.some(w=>w.startsWith(t)));
  const first=all.filter(x=>x.f.startsWith(q)||(toks.length&&x.w[0]&&x.w[0].startsWith(toks[0])&&word(x)));
  const seen=new Set(first.map(x=>x.n));
  const rest=all.filter(x=>!seen.has(x.n)&&(word(x)||x.f.includes(q)));
- return[...first,...rest].slice(0,14).map(x=>x.n);
+ return[...first,...rest].map(x=>x.n);
 }
 function acHide(){const b=document.getElementById('ac');if(b)b.classList.add('hidden');acInput=null;acItems=[];acSel=-1}
 function acPos(){
@@ -1379,7 +1388,7 @@ function shopping(){
 
 /* ============ UI ============ */
 const TABS=[['menu','📅 Menu'],['courses','🛒 Courses'],['reserves','🥫 Mes réserves'],['recettes','📖 Recettes'],['reglages','⚙️ Réglages']];
-let tab='menu',recFilter='tous';
+let tab='menu',recFilter='tous',recQ='';
 const $=s=>document.querySelector(s);
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
 function openModal(h){$('#mbody').innerHTML=h;$('#modal').classList.remove('hidden')}
@@ -1512,11 +1521,11 @@ function syncUnit(){
 
 function viewRecettes(){
  const fl={tous:()=>true,four:r=>r.tags.includes('onepot'),poisson:r=>r.tags.includes('poisson'),rapide:r=>r.t<=30,moi:r=>r.custom,exclu:r=>S.banned.includes(r.id)};
- const all=dinners().filter(r=>recFilter==='exclu'?S.banned.includes(r.id):(!S.banned.includes(r.id)&&fl[recFilter](r)));
- let h=`<div class="row noprint"><button class="btn p" data-act="newRec">➕ Ajouter ma recette</button></div><div class="chips" style="margin:10px 0">`+
+ const all=dinners().filter(r=>(recFilter==='exclu'?S.banned.includes(r.id):(!S.banned.includes(r.id)&&fl[recFilter](r)))&&true);
+ let h=`<div class="row noprint"><button class="btn p" data-act="newRec">➕ Ajouter ma recette</button></div><input id="recQ" type="search" value="${esc(recQ)}" placeholder="🔍 Chercher une recette ou un ingrédient (ex. ham, burger, riz)" autocomplete="off" style="width:100%;margin:10px 0 0" aria-label="Chercher une recette"><div class="chips" style="margin:10px 0">`+
  [['tous','Toutes'],['four','One-pot four'],['poisson','Poisson'],['rapide','≤ 30 min'],['moi','Les miennes'],['exclu','🗑️ Supprimées']].map(([k,l])=>`<button class="btn s ${recFilter===k?'p':''}" data-act="filt" data-id="${k}">${l}</button>`).join('')+'</div>';
- h+=`<p class="mut">${all.length} recette(s). Pas de saumon ni de légumineuses (ni soja) dans les recettes proposées ; les petits pois comptent comme des légumes. Une recette supprimée disparaît de la liste et du menu : tu peux la remettre dans « Supprimées ».</p><div class="grid">`+
- all.map(r=>{const b=S.banned.includes(r.id);return`<div class="card"><h3>${esc(r.name)}</h3><span class="badge">⏱ ${r.t} min</span><span class="badge">Éco ${stars(r.eco||2)}</span>${r.custom?'<span class="badge f">à moi</span>':''}${S.edits[r.id]?'<span class="badge f">modifiée</span>':''}
+ h+=`<p class="mut"><span id="recCount">${all.filter(r=>matchRec(r,recQ)).length} recette(s).</span> Pas de saumon ni de légumineuses (ni soja) dans les recettes proposées ; les petits pois comptent comme des légumes. Une recette supprimée disparaît de la liste et du menu : tu peux la remettre dans « Supprimées ».</p><div class="grid">`+
+ all.map(r=>{const b=S.banned.includes(r.id);return`<div class="card" data-rid="${esc(r.id)}"${matchRec(r,recQ)?'':' style="display:none"'}><h3>${esc(r.name)}</h3><span class="badge">⏱ ${r.t} min</span><span class="badge">Éco ${stars(r.eco||2)}</span>${r.custom?'<span class="badge f">à moi</span>':''}${S.edits[r.id]?'<span class="badge f">modifiée</span>':''}
  <div class="row" style="margin-top:8px"><button class="btn s p" data-act="placeSel" data-id="${r.id}">📅 Au menu</button><button class="btn s" data-act="view" data-id="${r.id}">Voir</button><button class="btn s" data-act="editRec" data-id="${r.id}">✏️ Modifier</button>
  ${b?`<button class="btn s g" data-act="ban" data-id="${r.id}">↩️ Remettre</button>`:(r.custom?'':`<button class="btn s d" data-act="ban" data-id="${r.id}">🗑️ Supprimer</button>`)}
  ${r.custom?`<button class="btn s d" data-act="delRec" data-id="${r.id}">🗑️ Supprimer${b?' définitivement':''}</button>`:''}</div></div>`}).join('')+'</div>';
@@ -1556,6 +1565,11 @@ function offModal(i){
  <button class="btn p" data-act="offOk" data-i="${i}">Valider</button>`);
  setTimeout(()=>{const q=$('#offTxt');if(q)q.focus()},50);
 }
+const qToks=q=>fold(q).split(/[^a-z0-9]+/).filter(Boolean).map(w=>w.length>4?w.replace(/[sx]$/,''):w);
+const ALIAS=[['hamburger','burger'],['cheeseburger','burger'],['hotdog','hot']];
+const recWords=r=>qToks(r.name+' '+r.ing.map(([k])=>{const g=getIng(k);return g?g[0]+' '+catKeys(k).join(' '):''}).join(' '));
+const matchWords=(toks,w)=>toks.every(t=>w.some(h=>h.startsWith(t)||(h.length>=5&&t.endsWith(h))||(t.length>=3&&ALIAS.some(([k,v])=>k.startsWith(t)&&h.startsWith(v)))));
+const matchRec=(r,q)=>{const t=qToks(q);return !t.length||matchWords(t,recWords(r))};
 function changeModal(i){
  const d=S.plan[i];const ctx=buildCtx(S.plan,i,d.date);const rnd=rng(Date.now()%100000);
  const rk=rankDinners(ctx,rnd,true);
@@ -1566,15 +1580,14 @@ function changeModal(i){
  <div class="row" style="margin:8px 0"><button class="btn p" data-act="rand" data-i="${i}">🎲 Au hasard</button>${dow(d.date)===0?`<button class="btn" data-act="setSun" data-i="${i}">🍕 Pizza + quiche</button>`:''}</div>
  <input id="chgQ" type="search" placeholder="🔍 Chercher une recette ou un ingrédient (ex. burger, poisson, riz)" autocomplete="off" style="width:100%;margin:6px 0" aria-label="Chercher une recette">
  <div id="chgList"></div>`);
- const norm1=t=>fold(t).split(/[^a-z0-9]+/).filter(Boolean).map(w=>w.length>4?w.replace(/[sx]$/,''):w);
- const hay=new Map(rk.map(x=>[x.r.id,norm1(x.r.name+' '+x.r.ing.map(([k])=>{const g=getIng(k);return g?g[0]:''}).join(' '))]));
+ const allR=dinners().filter(r=>!S.banned.includes(r.id));
  const draw=q=>{
   const box=$('#chgList');if(!box)return;
-  const toks=norm1(q);
+  const toks=qToks(q);
   if(!toks.length){box.innerHTML=`<h2>Suggestions</h2>${top.map(x=>row(x.r,why(x.r))).join('')}
  <h2>Toutes les recettes</h2>${rk.slice(6).sort((a,b)=>a.r.name.localeCompare(b.r.name,'fr')).map(x=>row(x.r,why(x.r))).join('')}`;return}
-  const m=rk.filter(x=>{const w=hay.get(x.r.id);return toks.every(t=>w.some(h=>h.startsWith(t)||(h.length>=5&&t.endsWith(h))||(t.length>=3&&[['hamburger','burger'],['cheeseburger','burger'],['hotdog','hot']].some(([k,v])=>k.startsWith(t)&&h.startsWith(v)))))}).sort((a,b)=>a.r.name.localeCompare(b.r.name,'fr'));
-  box.innerHTML=m.length?`<h2>${m.length} recette${m.length>1?'s':''} trouvée${m.length>1?'s':''}</h2>${m.map(x=>row(x.r,why(x.r))).join('')}`:'<p class="mut">Aucune recette trouvée. Essaie un autre mot.</p>';
+  const m=allR.filter(r=>matchWords(toks,recWords(r))).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  box.innerHTML=m.length?`<h2>${m.length} recette${m.length>1?'s':''} trouvée${m.length>1?'s':''}</h2>${m.map(r=>row(r,why(r))).join('')}`:'<p class="mut">Aucune recette trouvée. Essaie un autre mot.</p>';
  };
  draw('');
  $('#chgQ').addEventListener('input',e=>draw(e.target.value));
@@ -1714,7 +1727,8 @@ document.addEventListener('change',e=>{
  if(t.dataset&&t.dataset.act==='chk'){S.checked[t.dataset.id]=t.checked;save();render();return}
  if(t.id==='imp'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{S=Object.assign(defaults(),JSON.parse(fr.result));S.settings=Object.assign(defaults().settings,S.settings);refreshRec();save();render();toast('Sauvegarde importée ✔')}catch(x){toast('Fichier invalide')}};fr.readAsText(t.files[0])}
 });
-document.addEventListener('input',e=>{const t=e.target;if(isAcInput(t)&&!t.dataset.acSkip)acShow(t);if(t.id==='stName')syncUnit()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='recQ'){recQ=t.value;const tk=qToks(recQ);let n=0;document.querySelectorAll('[data-rid]').forEach(c=>{const r=RM[c.dataset.rid];const ok=!tk.length||(r&&matchWords(tk,recWords(r)));c.style.display=ok?'':'none';if(ok)n++});const c=$('#recCount');if(c)c.textContent=n+' recette(s).';return}
+ if(isAcInput(t)&&!t.dataset.acSkip)acShow(t);if(t.id==='stName')syncUnit()});
 document.addEventListener('mousedown',e=>{const it=e.target.closest&&e.target.closest('.aci');if(it){e.preventDefault();acPick(+it.dataset.i)}else if(!isAcInput(e.target))acHide()});
 document.addEventListener('keydown',e=>{if(!acInput||document.getElementById('ac').classList.contains('hidden'))return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();acSel=(acSel+(e.key==='ArrowDown'?1:-1)+acItems.length)%acItems.length;[...document.querySelectorAll('#ac .aci')].forEach((x,i)=>x.classList.toggle('on',i===acSel))}
