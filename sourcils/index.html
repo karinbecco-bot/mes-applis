@@ -296,7 +296,7 @@ function dessiner(P, calc) {
     if (e1 || e4) { point(s.start, CYAN, rd); }
     if (e2 || e4) { point(s.arch, CYAN, rd); }
     if (e3 || e4) { point(s.end, CYAN, rd); }
-    if (e1) texte('Début', { x:s.rStart.x, y:s.rStart.y - 4 }, CYAN);
+    if (e1) texte('Début', { x:s.rStart.x, y:s.rStart.y - 4 }, CYAN, dehors < 0 ? 'right' : 'left');
     if (e2) texte('Arche', { x:s.rArch.x, y:s.rArch.y - 34 }, CYAN);
     if (e3) texte('Fin', { x:s.rEnd.x + dehors * 14, y:s.rEnd.y + 8 }, CYAN, dehors < 0 ? 'right' : 'left');
   });
