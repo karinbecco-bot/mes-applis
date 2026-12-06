@@ -24,6 +24,10 @@
   button.second { background:#4b2a4d; }
   button.actif { background:#16a34a; }
   button:active { transform:scale(.97); }
+  .etapes { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:10px 0 0; }
+  .etapes button { padding:10px 2px; font-size:.85rem; background:#4b2a4d; }
+  .etapes button.actif { background:#be185d; }
+  select { font:inherit; width:100%; padding:10px; border-radius:10px; border:0; background:#4b2a4d; color:#fff; }
   .barre { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; }
   .reglages { background:#2e1830; border-radius:14px; padding:10px 14px; margin-top:6px; }
   .reglages label { display:block; font-size:.95rem; margin:8px 0 2px; }
@@ -50,6 +54,9 @@
     </div>
   </div>
 
+  <div class="etapes" id="etapes">
+    <button data-e="0" class="actif">Tout</button><button data-e="1">1 Début</button><button data-e="2">2 Arche</button><button data-e="3">3 Fin</button><button data-e="4">4 Forme</button>
+  </div>
   <div class="barre">
     <button id="btnFige" class="second">Figer le tracé</button>
     <button id="btnPhoto" class="second">Photo</button>
@@ -57,6 +64,13 @@
   </div>
 
   <div class="reglages">
+    <label for="sArche">Repère de l’arche</label>
+    <select id="sArche">
+      <option value="iris">Bord externe de l’iris (classique)</option>
+      <option value="pupille">Milieu de la pupille</option>
+      <option value="tiers">Règle des 2/3 du sourcil</option>
+      <option value="or">Nombre d’or (62 % du sourcil)</option>
+    </select>
     <label for="rHaut">Hauteur du sourcil : <b id="vHaut">0</b></label>
     <input id="rHaut" type="range" min="-30" max="30" value="0">
     <label for="rArche">Hauteur de l’arche : <b id="vArche">0</b></label>
@@ -71,11 +85,12 @@
     <summary>Comment s’en servir</summary>
     <ul>
       <li>Tiens le téléphone à hauteur des yeux, <b>de face</b>, visage droit, cheveux dégagés du front, lumière devant toi.</li>
-      <li>Les 3 lignes qui partent de l’aile du nez : <b>Début</b> (passe par le coin interne de l’œil), <b>Arche</b> (passe par le bord externe de l’iris), <b>Fin</b> (passe par le coin externe de l’œil).</li>
-      <li>Les points bleus sont les repères où tracer. La ligne rose en pointillés relie le début et la fin.</li>
+      <li>Utilise les boutons <b>1 Début, 2 Arche, 3 Fin, 4 Forme</b> pour ne voir qu’une étape à la fois : marque d’abord les points au crayon, puis relie-les.</li>
+      <li><b>Début</b> : ligne depuis l’aile du nez, vers le haut, qui passe par le coin interne de l’œil. <b>Arche</b> : ligne depuis l’aile du nez qui passe par le bord externe de l’iris. <b>Fin</b> : ligne depuis l’aile du nez qui passe par le coin externe de l’œil.</li>
+      <li>Le sourcil part de tes sourcils actuels : monte ou descends le tracé avec les curseurs. Par défaut, le début et la fin sont à la même hauteur.</li>
       <li>Ta main ou ton crayon devant le visage peut faire disparaître le tracé : appuie sur <b>Figer le tracé</b> avant de te dessiner, puis reste immobile.</li>
       <li>Les réglages se mémorisent dans ton téléphone. La vidéo n’est jamais envoyée ni enregistrée ailleurs.</li>
-      <li>C’est une aide visuelle : si ta tête est penchée ou tournée, les lignes se déforment. Vérifie toujours avec un crayon et un miroir.</li>
+      <li><b>À savoir :</b> il n’existe pas de méthode unique ni de sourcil « parfait » prouvé. Les guides diffèrent sur le repère de l’arche (iris, pupille, règle des 2/3, nombre d’or) : c’est pour cela que tu peux choisir. Si ta tête est penchée ou tournée, les lignes se déforment. Vérifie toujours avec un crayon et un miroir.</li>
     </ul>
   </details>
   <a class="retour" href="../">← Retour à mes applis</a>
@@ -91,7 +106,8 @@ const $ = id => document.getElementById(id);
 
 // ---------- réglages mémorisés ----------
 const KEY = 'sourcils-reglages-v1';
-let cfg = { haut:0, arche:0, fin:0, sym:true, reel:false, face:'user' };
+let cfg = { haut:0, arche:0, fin:0, sym:true, reel:false, face:'user', archMode:'iris' };
+let etape = 0;
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
 $('rHaut').value = cfg.haut; $('rArche').value = cfg.arche; $('rFin').value = cfg.fin;
@@ -101,6 +117,10 @@ maj();
 $('rHaut').oninput = e => { cfg.haut = +e.target.value; maj(); save(); };
 $('rArche').oninput = e => { cfg.arche = +e.target.value; maj(); save(); };
 $('rFin').oninput = e => { cfg.fin = +e.target.value; maj(); save(); };
+$('sArche').value = cfg.archMode;
+$('sArche').onchange = e => { cfg.archMode = e.target.value; save(); };
+$('etapes').onclick = e => { const b = e.target.closest('button'); if (!b) return; etape = +b.dataset.e;
+  [...$('etapes').children].forEach(x => x.classList.toggle('actif', x === b)); };
 $('cSym').onchange = e => { cfg.sym = e.target.checked; save(); };
 $('cReel').onchange = e => { cfg.reel = e.target.checked; save(); };
 
@@ -201,7 +221,7 @@ function calcul(P) {
     const dir = Math.sign(Out.a - In.a) || 1;
     const IrOut = { a:Ir.a + dir * rad, b:Ir.b };
     const up = c.up.map(i => F(g(i)));
-    return { c, A, In, Out, IrOut, up,
+    return { c, A, In, Out, Ir, IrOut, up,
       lvlStart:F(g(c.inBrow)).b,
       lvlEnd:F(g(c.outBrow)).b,
       lvlArch:Math.max(...up.map(p => p.b)) };
@@ -215,12 +235,19 @@ function calcul(P) {
   const res = r.map((s, k) => {
     const sur = (T, lvl) => { const t = (lvl - s.A.b) / (T.b - s.A.b); return { a:s.A.a + t * (T.a - s.A.a), b:lvl }; };
     const lvlS = niv[k].start, lvlE = niv[k].start + cfg.fin * u, lvlA = Math.max(niv[k].arch, lvlS);
-    const ext = lvl => lvl + 22 * u;
-    const rayon = T => B(sur(T, ext(Math.max(lvlS, lvlA, lvlE))));
+    const startF = sur(s.In, lvlS), endF = sur(s.Out, lvlE);
+    let archF;
+    if (cfg.archMode === 'pupille') archF = sur(s.Ir, lvlA);
+    else if (cfg.archMode === 'tiers' || cfg.archMode === 'or') {
+      const f = cfg.archMode === 'tiers' ? 2 / 3 : 0.618;
+      archF = { a:startF.a + f * (endF.a - startF.a), b:lvlA };
+    } else archF = sur(s.IrOut, lvlA);
+    const extL = Math.max(lvlS, lvlA, lvlE) + 22 * u;
+    const rayAt = Pf => { const t = (extL - s.A.b) / (Pf.b - s.A.b); return B({ a:s.A.a + t * (Pf.a - s.A.a), b:extL }); };
     return {
       alar:g(s.c.alar),
-      start:B(sur(s.In, lvlS)), arch:B(sur(s.IrOut, lvlA)), end:B(sur(s.Out, lvlE)),
-      rStart:rayon(s.In), rArch:rayon(s.IrOut), rEnd:rayon(s.Out),
+      start:B(startF), arch:B(archF), end:B(endF),
+      rStart:rayAt(startF), rArch:rayAt(archF), rEnd:rayAt(endF),
       reel:s.up.map(B)
     };
   });
@@ -242,31 +269,36 @@ function texte(t, p, col, align) {
 function dessiner(P, calc) {
   const ROSE = '#f0abfc', CYAN = '#22d3ee', MAG = '#e879f9';
   const { r } = calc;
+  const toutes = etape === 0, e1 = toutes || etape === 1, e2 = toutes || etape === 2, e3 = toutes || etape === 3, e4 = toutes || etape === 4;
+  const ep = (on, k) => on ? 1 : 0.0;
   // axe du visage
   ligne(calc.forehead, calc.chin, 'rgba(240,171,252,.55)', 2, [10, 8]);
   // lignes depuis l'aile du nez
   r.forEach(s => {
-    ligne(s.alar, s.rStart, ROSE, 3, [12, 8]);
-    ligne(s.alar, s.rArch, ROSE, 3, [12, 8]);
-    ligne(s.alar, s.rEnd, ROSE, 3, [12, 8]);
+    if (e1) ligne(s.alar, s.rStart, ROSE, etape ? 4 : 3, [12, 8]);
+    if (e2) ligne(s.alar, s.rArch, ROSE, etape ? 4 : 3, [12, 8]);
+    if (e3) ligne(s.alar, s.rEnd, ROSE, etape ? 4 : 3, [12, 8]);
   });
-  // ligne reliant les débuts et les fins (hauteur du sourcil)
-  ligne(r[0].end, r[0].start, MAG, 3, [12, 8]); ligne(r[0].start, r[1].start, MAG, 3, [12, 8]); ligne(r[1].start, r[1].end, MAG, 3, [12, 8]);
+  // hauteur du sourcil : relie les débuts et les fins
+  if (e1 || e3) { ligne(r[0].end, r[0].start, MAG, 3, [12, 8]); ligne(r[0].start, r[1].start, MAG, 3, [12, 8]); ligne(r[1].start, r[1].end, MAG, 3, [12, 8]); }
   // gabarit du sourcil : début → arche → fin
-  r.forEach(s => {
+  if (e4) r.forEach(s => {
     ctx.beginPath(); ctx.moveTo(s.start.x, s.start.y);
-    ctx.quadraticCurveTo((s.start.x + s.arch.x) / 2, (s.start.y + s.arch.y) / 2 - 0, s.arch.x, s.arch.y);
+    ctx.quadraticCurveTo((s.start.x + s.arch.x) / 2, (s.start.y + s.arch.y) / 2, s.arch.x, s.arch.y);
     ctx.quadraticCurveTo((s.arch.x + s.end.x) / 2, (s.arch.y + s.end.y) / 2, s.end.x, s.end.y);
-    ctx.strokeStyle = 'rgba(34,211,238,.9)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = 'rgba(34,211,238,.95)'; ctx.lineWidth = 4; ctx.stroke();
   });
   if (cfg.reel) r.forEach(s => s.reel.forEach(p => point(p, '#facc15', 5)));
   // points + étiquettes
   r.forEach((s, k) => {
-    point(s.start, CYAN, 8); point(s.arch, CYAN, 8); point(s.end, CYAN, 8);
     const dehors = k === 0 ? -1 : 1;                       // vers l'extérieur du visage
-    texte('Début', { x:s.rStart.x, y:s.rStart.y - 4 }, CYAN);
-    texte('Arche', { x:s.rArch.x, y:s.rArch.y - 34 }, CYAN);
-    texte('Fin', { x:s.rEnd.x + dehors * 14, y:s.rEnd.y + 8 }, CYAN, dehors < 0 ? 'right' : 'left');
+    const rd = etape ? 11 : 8;
+    if (e1 || e4) { point(s.start, CYAN, rd); }
+    if (e2 || e4) { point(s.arch, CYAN, rd); }
+    if (e3 || e4) { point(s.end, CYAN, rd); }
+    if (e1) texte('Début', { x:s.rStart.x, y:s.rStart.y - 4 }, CYAN);
+    if (e2) texte('Arche', { x:s.rArch.x, y:s.rArch.y - 34 }, CYAN);
+    if (e3) texte('Fin', { x:s.rEnd.x + dehors * 14, y:s.rEnd.y + 8 }, CYAN, dehors < 0 ? 'right' : 'left');
   });
 }
 
