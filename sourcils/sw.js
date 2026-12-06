@@ -1,5 +1,5 @@
 // Mapping sourcils : fonctionne aussi hors connexion (le modèle de détection est gardé en mémoire après la 1re ouverture).
-var CACHE = 'sourcils-v4';
+var CACHE = 'sourcils-v5';
 var FILES = ['./', 'index.html', 'manifest.json', 'vision_bundle.mjs', 'face_landmarker.task',
   'wasm/vision_wasm_internal.js', 'wasm/vision_wasm_internal.wasm', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {

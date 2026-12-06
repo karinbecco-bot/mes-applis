@@ -263,7 +263,11 @@ function ligne(a, b, col, w, dash) {
 function point(p, col, rad) { ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
 function texte(t, p, col, align) {
   ctx.font = 'bold 26px Arial'; ctx.textAlign = align || 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.7)';
-  ctx.strokeText(t, p.x, p.y); ctx.fillStyle = col; ctx.fillText(t, p.x, p.y);
+  const w = ctx.measureText(t).width, al = ctx.textAlign;
+  let x = p.x;                                              // garde le texte entièrement dans l'image
+  const gauche = al === 'right' ? x - w : al === 'left' ? x : x - w / 2;
+  if (gauche < 8) x += 8 - gauche; else if (gauche + w > CW - 8) x -= gauche + w - (CW - 8);
+  ctx.strokeText(t, x, p.y); ctx.fillStyle = col; ctx.fillText(t, x, p.y);
 }
 
 function dessiner(P, calc) {
