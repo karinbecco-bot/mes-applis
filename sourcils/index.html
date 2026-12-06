@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mapping sourcils</title>
+<meta name="theme-color" content="#be185d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial,Helvetica,sans-serif; background:#1f1020; color:#fff; }
+  main { max-width:560px; margin:0 auto; padding:10px 10px 30px; }
+  h1 { font-size:1.2rem; text-align:center; margin:6px 0 10px; color:#f9a8d4; }
+  #scene { position:relative; width:100%; aspect-ratio:3/4; background:#000; border-radius:14px; overflow:hidden; }
+  canvas { width:100%; height:100%; display:block; }
+  video { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+  #msg { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+         padding:24px; text-align:center; font-size:1.05rem; line-height:1.4; background:rgba(31,16,32,.9); }
+  #msg.cache { display:none; }
+  #etat { position:absolute; left:8px; top:8px; font-size:.85rem; padding:4px 10px; border-radius:20px; background:rgba(0,0,0,.55); }
+  button { font:inherit; font-weight:700; border:0; border-radius:12px; padding:12px 14px; background:#be185d; color:#fff; cursor:pointer; }
+  button.second { background:#4b2a4d; }
+  button.actif { background:#16a34a; }
+  button:active { transform:scale(.97); }
+  .barre { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; }
+  .reglages { background:#2e1830; border-radius:14px; padding:10px 14px; margin-top:6px; }
+  .reglages label { display:block; font-size:.95rem; margin:8px 0 2px; }
+  .reglages input[type=range] { width:100%; accent-color:#f472b6; }
+  .reglages .ligne { display:flex; align-items:center; gap:10px; margin:10px 0 4px; }
+  .reglages .ligne input { width:22px; height:22px; accent-color:#f472b6; }
+  details { margin-top:10px; background:#2e1830; border-radius:14px; padding:10px 14px; font-size:.92rem; line-height:1.45; }
+  summary { cursor:pointer; font-weight:700; color:#f9a8d4; }
+  details li { margin:4px 0; }
+  .retour { display:block; text-align:center; margin-top:14px; color:#f9a8d4; font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mapping sourcils en direct</h1>
+
+  <div id="scene">
+    <canvas id="cv" width="720" height="960"></canvas>
+    <video id="vid" playsinline muted></video>
+    <div id="etat" hidden></div>
+    <div id="msg">
+      <div id="msgTxt">Place-toi face à la caméra, la lumière devant toi.<br>Le tracé se colle sur ton visage et te suit.</div>
+      <button id="btnStart">Démarrer la caméra</button>
+    </div>
+  </div>
+
+  <div class="barre">
+    <button id="btnFige" class="second">Figer le tracé</button>
+    <button id="btnPhoto" class="second">Photo</button>
+    <button id="btnCam" class="second">Autre caméra</button>
+  </div>
+
+  <div class="reglages">
+    <label for="rHaut">Hauteur du sourcil : <b id="vHaut">0</b></label>
+    <input id="rHaut" type="range" min="-30" max="30" value="0">
+    <label for="rArche">Hauteur de l’arche : <b id="vArche">0</b></label>
+    <input id="rArche" type="range" min="-30" max="30" value="0">
+    <label for="rFin">Hauteur de la fin : <b id="vFin">0</b></label>
+    <input id="rFin" type="range" min="-30" max="30" value="0">
+    <div class="ligne"><input id="cSym" type="checkbox" checked><label for="cSym" style="margin:0">Même hauteur à gauche et à droite</label></div>
+    <div class="ligne"><input id="cReel" type="checkbox"><label for="cReel" style="margin:0">Montrer mes sourcils actuels (points jaunes)</label></div>
+  </div>
+
+  <details>
+    <summary>Comment s’en servir</summary>
+    <ul>
+      <li>Tiens le téléphone à hauteur des yeux, <b>de face</b>, visage droit, cheveux dégagés du front, lumière devant toi.</li>
+      <li>Les 3 lignes qui partent de l’aile du nez : <b>Début</b> (passe par le coin interne de l’œil), <b>Arche</b> (passe par le bord externe de l’iris), <b>Fin</b> (passe par le coin externe de l’œil).</li>
+      <li>Les points bleus sont les repères où tracer. La ligne rose en pointillés relie le début et la fin.</li>
+      <li>Ta main ou ton crayon devant le visage peut faire disparaître le tracé : appuie sur <b>Figer le tracé</b> avant de te dessiner, puis reste immobile.</li>
+      <li>Les réglages se mémorisent dans ton téléphone. La vidéo n’est jamais envoyée ni enregistrée ailleurs.</li>
+      <li>C’est une aide visuelle : si ta tête est penchée ou tournée, les lignes se déforment. Vérifie toujours avec un crayon et un miroir.</li>
+    </ul>
+  </details>
+  <a class="retour" href="../">← Retour à mes applis</a>
+</main>
+
+<script type="module">
+import { FaceLandmarker, FilesetResolver } from './vision_bundle.mjs';
+
+const CW = 720, CH = 960;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const vid = document.getElementById('vid');
+const $ = id => document.getElementById(id);
+
+// ---------- réglages mémorisés ----------
+const KEY = 'sourcils-reglages-v1';
+let cfg = { haut:0, arche:0, fin:0, sym:true, reel:false, face:'user' };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
+$('rHaut').value = cfg.haut; $('rArche').value = cfg.arche; $('rFin').value = cfg.fin;
+$('cSym').checked = cfg.sym; $('cReel').checked = cfg.reel;
+const maj = () => { $('vHaut').textContent = cfg.haut; $('vArche').textContent = cfg.arche; $('vFin').textContent = cfg.fin; };
+maj();
+$('rHaut').oninput = e => { cfg.haut = +e.target.value; maj(); save(); };
+$('rArche').oninput = e => { cfg.arche = +e.target.value; maj(); save(); };
+$('rFin').oninput = e => { cfg.fin = +e.target.value; maj(); save(); };
+$('cSym').onchange = e => { cfg.sym = e.target.checked; save(); };
+$('cReel').onchange = e => { cfg.reel = e.target.checked; save(); };
+
+// ---------- état ----------
+let landmarker = null, stream = null, running = false;
+let pts = null;          // repères lissés (pixels du canvas)
+let figes = null;        // repères figés
+let lastTime = -1, lastSeen = 0;
+const mirror = () => cfg.face === 'user';
+
+function setEtat(t) { const e = $('etat'); if (t) { e.textContent = t; e.hidden = false; } else e.hidden = true; }
+function showMsg(html, bouton) {
+  $('msgTxt').innerHTML = html; $('btnStart').textContent = bouton || 'Démarrer la caméra';
+  $('btnStart').style.display = bouton === null ? 'none' : ''; $('msg').classList.remove('cache');
+}
+
+async function chargerModele() {
+  if (landmarker) return;
+  const fileset = await FilesetResolver.forVisionTasks('./wasm');
+  const opts = d => ({ baseOptions:{ modelAssetPath:'./face_landmarker.task', delegate:d }, runningMode:'VIDEO', numFaces:1 });
+  try { landmarker = await FaceLandmarker.createFromOptions(fileset, opts('GPU')); }
+  catch (e) { landmarker = await FaceLandmarker.createFromOptions(fileset, opts('CPU')); }
+}
+
+async function demarrer() {
+  showMsg('Chargement…', null);
+  try {
+    await chargerModele();
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:cfg.face, width:{ ideal:1280 }, height:{ ideal:960 } }, audio:false });
+    vid.srcObject = stream; await vid.play();
+    pts = null; figes = null; $('btnFige').textContent = 'Figer le tracé'; $('btnFige').classList.remove('actif');
+    $('msg').classList.add('cache');
+    if (!running) { running = true; requestAnimationFrame(boucle); }
+  } catch (e) {
+    console.error(e);
+    const refus = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+    showMsg(refus
+      ? 'La caméra est bloquée. Autorise-la dans les réglages du navigateur pour ce site, puis réessaie.'
+      : 'Impossible de démarrer (' + (e && e.message ? e.message : 'erreur') + ').', 'Réessayer');
+  }
+}
+$('btnStart').onclick = demarrer;
+$('btnCam').onclick = () => { cfg.face = cfg.face === 'user' ? 'environment' : 'user'; save(); if (running) demarrer(); };
+$('btnFige').onclick = () => {
+  if (figes) { figes = null; $('btnFige').textContent = 'Figer le tracé'; $('btnFige').classList.remove('actif'); }
+  else if (pts) { figes = pts.map(p => ({ x:p.x, y:p.y })); $('btnFige').textContent = 'Libérer le tracé'; $('btnFige').classList.add('actif'); }
+};
+$('btnPhoto').onclick = () => {
+  cv.toBlob(async b => {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    const nom = `sourcils-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.png`;
+    const f = new File([b], nom, { type:'image/png' });
+    if (navigator.canShare && navigator.canShare({ files:[f] })) { try { await navigator.share({ files:[f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nom; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }, 'image/png');
+};
+
+// ---------- géométrie ----------
+// Repères MediaPipe (478 points). « Droite/gauche » = côté de l'écran, pas du visage.
+const COTES = [
+  { alar:129, inner:133, outer:33,  iris:468, irisRing:[469,470,471,472], up:[70,63,105,66,107],  inBrow:107, outBrow:46 },
+  { alar:358, inner:362, outer:263, iris:473, irisRing:[474,475,476,477], up:[300,293,334,296,336], inBrow:336, outBrow:276 }
+];
+const IDX = new Set([10,152,168,2]);
+COTES.forEach(c => { [c.alar,c.inner,c.outer,c.iris,...c.irisRing,...c.up,c.inBrow,c.outBrow].forEach(i => IDX.add(i)); });
+
+function versCanvas(lm) {
+  const vw = vid.videoWidth, vh = vid.videoHeight;
+  const s = Math.max(CW / vw, CH / vh), ox = (CW - vw * s) / 2, oy = (CH - vh * s) / 2;
+  return lm.map(p => { const x = p.x * vw * s + ox, y = p.y * vh * s + oy; return { x: mirror() ? CW - x : x, y }; });
+}
+function lisser(nouveaux) {
+  if (!pts) { pts = nouveaux; return; }
+  const a = 0.55;
+  pts = nouveaux.map((p, i) => ({ x: pts[i].x * (1 - a) + p.x * a, y: pts[i].y * (1 - a) + p.y * a }));
+}
+
+function calcul(P) {
+  // P : tableau de 478 points en pixels écran
+  const g = c => P[c];
+  let cotes = COTES.map(c => ({ ...c })).sort((a, b) => g(a.inner).x - g(b.inner).x);   // [écran gauche, écran droit]
+  const O = { x:(g(cotes[0].inner).x + g(cotes[1].inner).x) / 2, y:(g(cotes[0].inner).y + g(cotes[1].inner).y) / 2 };
+  let ux = g(cotes[1].outer).x - g(cotes[0].outer).x, uy = g(cotes[1].outer).y - g(cotes[0].outer).y;
+  const n = Math.hypot(ux, uy); ux /= n; uy /= n;
+  const vx = uy, vy = -ux;                                   // « vers le haut » du visage
+  const F = p => ({ a:(p.x - O.x) * ux + (p.y - O.y) * uy, b:(p.x - O.x) * vx + (p.y - O.y) * vy });
+  const B = q => ({ x:O.x + q.a * ux + q.b * vx, y:O.y + q.a * uy + q.b * vy });
+  const ipd = Math.hypot(g(cotes[1].iris).x - g(cotes[0].iris).x, g(cotes[1].iris).y - g(cotes[0].iris).y);
+  const u = ipd / 100;                                        // 1 unité de réglage = 1 % de la distance entre les pupilles
+
+  const r = cotes.map(c => {
+    const A = F(g(c.alar)), In = F(g(c.inner)), Out = F(g(c.outer)), Ir = F(g(c.iris));
+    // bord externe de l'iris
+    const rad = c.irisRing.reduce((s, i) => s + Math.hypot(g(i).x - g(c.iris).x, g(i).y - g(c.iris).y), 0) / 4;
+    const dir = Math.sign(Out.a - In.a) || 1;
+    const IrOut = { a:Ir.a + dir * rad, b:Ir.b };
+    const up = c.up.map(i => F(g(i)));
+    return { c, A, In, Out, IrOut, up,
+      lvlStart:F(g(c.inBrow)).b,
+      lvlEnd:F(g(c.outBrow)).b,
+      lvlArch:Math.max(...up.map(p => p.b)) };
+  });
+  // Niveaux (début = fin par défaut, comme dans le mapping classique), symétrisés si demandé
+  const moy = k => (r[0][k] + r[1][k]) / 2;
+  const niv = r.map(s => ({
+    start: (cfg.sym ? moy('lvlStart') : s.lvlStart) + cfg.haut * u,
+    arch:  (cfg.sym ? moy('lvlArch')  : s.lvlArch)  + cfg.haut * u + cfg.arche * u
+  }));
+  const res = r.map((s, k) => {
+    const sur = (T, lvl) => { const t = (lvl - s.A.b) / (T.b - s.A.b); return { a:s.A.a + t * (T.a - s.A.a), b:lvl }; };
+    const lvlS = niv[k].start, lvlE = niv[k].start + cfg.fin * u, lvlA = Math.max(niv[k].arch, lvlS);
+    const ext = lvl => lvl + 22 * u;
+    const rayon = T => B(sur(T, ext(Math.max(lvlS, lvlA, lvlE))));
+    return {
+      alar:g(s.c.alar),
+      start:B(sur(s.In, lvlS)), arch:B(sur(s.IrOut, lvlA)), end:B(sur(s.Out, lvlE)),
+      rStart:rayon(s.In), rArch:rayon(s.IrOut), rEnd:rayon(s.Out),
+      reel:s.up.map(B)
+    };
+  });
+  return { r:res, F, B, u,
+    forehead:g(10), chin:g(152), cotesTrait:cotes };
+}
+
+// ---------- dessin ----------
+function ligne(a, b, col, w, dash) {
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+}
+function point(p, col, rad) { ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
+function texte(t, p, col, align) {
+  ctx.font = 'bold 26px Arial'; ctx.textAlign = align || 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.7)';
+  ctx.strokeText(t, p.x, p.y); ctx.fillStyle = col; ctx.fillText(t, p.x, p.y);
+}
+
+function dessiner(P, calc) {
+  const ROSE = '#f0abfc', CYAN = '#22d3ee', MAG = '#e879f9';
+  const { r } = calc;
+  // axe du visage
+  ligne(calc.forehead, calc.chin, 'rgba(240,171,252,.55)', 2, [10, 8]);
+  // lignes depuis l'aile du nez
+  r.forEach(s => {
+    ligne(s.alar, s.rStart, ROSE, 3, [12, 8]);
+    ligne(s.alar, s.rArch, ROSE, 3, [12, 8]);
+    ligne(s.alar, s.rEnd, ROSE, 3, [12, 8]);
+  });
+  // ligne reliant les débuts et les fins (hauteur du sourcil)
+  ligne(r[0].end, r[0].start, MAG, 3, [12, 8]); ligne(r[0].start, r[1].start, MAG, 3, [12, 8]); ligne(r[1].start, r[1].end, MAG, 3, [12, 8]);
+  // gabarit du sourcil : début → arche → fin
+  r.forEach(s => {
+    ctx.beginPath(); ctx.moveTo(s.start.x, s.start.y);
+    ctx.quadraticCurveTo((s.start.x + s.arch.x) / 2, (s.start.y + s.arch.y) / 2 - 0, s.arch.x, s.arch.y);
+    ctx.quadraticCurveTo((s.arch.x + s.end.x) / 2, (s.arch.y + s.end.y) / 2, s.end.x, s.end.y);
+    ctx.strokeStyle = 'rgba(34,211,238,.9)'; ctx.lineWidth = 3; ctx.stroke();
+  });
+  if (cfg.reel) r.forEach(s => s.reel.forEach(p => point(p, '#facc15', 5)));
+  // points + étiquettes
+  r.forEach((s, k) => {
+    point(s.start, CYAN, 8); point(s.arch, CYAN, 8); point(s.end, CYAN, 8);
+    const dehors = k === 0 ? -1 : 1;                       // vers l'extérieur du visage
+    texte('Début', { x:s.rStart.x, y:s.rStart.y - 4 }, CYAN);
+    texte('Arche', { x:s.rArch.x, y:s.rArch.y - 34 }, CYAN);
+    texte('Fin', { x:s.rEnd.x + dehors * 14, y:s.rEnd.y + 8 }, CYAN, dehors < 0 ? 'right' : 'left');
+  });
+}
+
+function boucle() {
+  if (!running) return;
+  requestAnimationFrame(boucle);
+  if (vid.readyState < 2 || !vid.videoWidth) return;
+  // image de la caméra (recadrée en 3:4, miroir pour la caméra avant)
+  const vw = vid.videoWidth, vh = vid.videoHeight, s = Math.max(CW / vw, CH / vh);
+  ctx.save();
+  if (mirror()) { ctx.translate(CW, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(vid, (CW - vw * s) / 2, (CH - vh * s) / 2, vw * s, vh * s);
+  ctx.restore();
+
+  const now = performance.now();
+  if (!figes && vid.currentTime !== lastTime && landmarker) {
+    lastTime = vid.currentTime;
+    const res = landmarker.detectForVideo(vid, now);
+    if (res.faceLandmarks && res.faceLandmarks.length) { lisser(versCanvas(res.faceLandmarks[0])); lastSeen = now; }
+  }
+  const P = figes || pts;
+  if (!P) { setEtat('Je cherche ton visage…'); return; }
+  if (figes) setEtat('Tracé figé : reste immobile');
+  else if (now - lastSeen > 700) setEtat('Visage non détecté (tracé gardé)');
+  else setEtat('');
+  dessiner(P, calcul(P));
+}
+
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+// pour les tests automatiques
+window.__sourcils = { get pts() { return pts; }, get cfg() { return cfg; } };
+</script>
+</body>
+</html>
