@@ -13,7 +13,7 @@
   body { margin:0; font-family:Arial,Helvetica,sans-serif; background:#1f1020; color:#fff; }
   main { max-width:560px; margin:0 auto; padding:10px 10px 30px; }
   h1 { font-size:1.2rem; text-align:center; margin:6px 0 10px; color:#f9a8d4; }
-  #scene { position:relative; width:100%; aspect-ratio:3/4; background:#000; border-radius:14px; overflow:hidden; }
+  #scene { position:relative; width:100%; aspect-ratio:9/8; background:#000; border-radius:14px; overflow:hidden; }
   canvas { width:100%; height:100%; display:block; }
   video { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
   #msg { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
@@ -45,7 +45,7 @@
   <h1>Mapping sourcils en direct</h1>
 
   <div id="scene">
-    <canvas id="cv" width="720" height="960"></canvas>
+    <canvas id="cv" width="720" height="640"></canvas>
     <video id="vid" playsinline muted></video>
     <div id="etat" hidden></div>
     <div id="msg">
@@ -64,6 +64,12 @@
   </div>
 
   <div class="reglages">
+    <label for="sVue">Vue</label>
+    <select id="sVue">
+      <option value="zoom">Zoom sur les sourcils et le nez</option>
+      <option value="zoom2">Gros zoom (sourcils, sans le nez)</option>
+      <option value="visage">Visage entier</option>
+    </select>
     <label for="sArche">Repère de l’arche</label>
     <select id="sArche">
       <option value="iris">Bord externe de l’iris (classique)</option>
@@ -99,14 +105,15 @@
 <script type="module">
 import { FaceLandmarker, FilesetResolver } from './vision_bundle.mjs';
 
-const CW = 720, CH = 960;
+const CW = 720, CH = 960;            // image complète de la caméra (repère virtuel)
+let sortieW = 720, sortieH = 960;      // taille réelle du dessin affiché
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const vid = document.getElementById('vid');
 const $ = id => document.getElementById(id);
 
 // ---------- réglages mémorisés ----------
 const KEY = 'sourcils-reglages-v1';
-let cfg = { haut:0, arche:0, fin:0, sym:true, reel:false, face:'user', archMode:'iris' };
+let cfg = { haut:0, arche:0, fin:0, sym:true, reel:false, face:'user', archMode:'iris', vue:'zoom' };
 let etape = 0;
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
@@ -117,6 +124,8 @@ maj();
 $('rHaut').oninput = e => { cfg.haut = +e.target.value; maj(); save(); };
 $('rArche').oninput = e => { cfg.arche = +e.target.value; maj(); save(); };
 $('rFin').oninput = e => { cfg.fin = +e.target.value; maj(); save(); };
+$('sVue').value = cfg.vue;
+$('sVue').onchange = e => { cfg.vue = e.target.value; save(); };
 $('sArche').value = cfg.archMode;
 $('sArche').onchange = e => { cfg.archMode = e.target.value; save(); };
 $('etapes').onclick = e => { const b = e.target.closest('button'); if (!b) return; etape = +b.dataset.e;
@@ -151,7 +160,7 @@ async function demarrer() {
     await chargerModele();
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = await navigator.mediaDevices.getUserMedia({
-      video:{ facingMode:cfg.face, width:{ ideal:1280 }, height:{ ideal:960 } }, audio:false });
+      video:{ facingMode:cfg.face, width:{ ideal:1920 }, height:{ ideal:1440 } }, audio:false });
     vid.srcObject = stream; await vid.play();
     pts = null; figes = null; $('btnFige').textContent = 'Figer le tracé'; $('btnFige').classList.remove('actif');
     $('msg').classList.add('cache');
@@ -263,7 +272,11 @@ function ligne(a, b, col, w, dash) {
 function point(p, col, rad) { ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
 function texte(t, p, col, align) {
   ctx.font = 'bold 26px Arial'; ctx.textAlign = align || 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.7)';
-  ctx.strokeText(t, p.x, p.y); ctx.fillStyle = col; ctx.fillText(t, p.x, p.y);
+  const w = ctx.measureText(t).width, al = ctx.textAlign;
+  let x = p.x;                                              // garde le texte entièrement dans l'image
+  const gauche = al === 'right' ? x - w : al === 'left' ? x : x - w / 2;
+  if (gauche < 8) x += 8 - gauche; else if (gauche + w > sortieW - 8) x -= gauche + w - (sortieW - 8);
+  ctx.strokeText(t, x, p.y); ctx.fillStyle = col; ctx.fillText(t, x, p.y);
 }
 
 function dessiner(P, calc) {
@@ -296,23 +309,43 @@ function dessiner(P, calc) {
     if (e1 || e4) { point(s.start, CYAN, rd); }
     if (e2 || e4) { point(s.arch, CYAN, rd); }
     if (e3 || e4) { point(s.end, CYAN, rd); }
-    if (e1) texte('Début', { x:s.rStart.x, y:s.rStart.y - 4 }, CYAN);
+    if (e1) texte('Début', { x:s.rStart.x, y:s.rStart.y - 4 }, CYAN, dehors < 0 ? 'right' : 'left');
     if (e2) texte('Arche', { x:s.rArch.x, y:s.rArch.y - 34 }, CYAN);
     if (e3) texte('Fin', { x:s.rEnd.x + dehors * 14, y:s.rEnd.y + 8 }, CYAN, dehors < 0 ? 'right' : 'left');
   });
+}
+
+// ----- vue : zoom sur les sourcils et le nez -----
+let vue = { s:1, tx:0, ty:0 };
+function calculVue(P) {
+  const mode = cfg.vue;
+  let w = 720, h = mode === 'visage' ? 960 : 640;
+  if (sortieW !== w || sortieH !== h) {
+    sortieW = w; sortieH = h; cv.width = w; cv.height = h;
+    $('scene').style.aspectRatio = w + ' / ' + h; vue = null;
+  }
+  let cible;
+  if (mode === 'visage' || !P) {
+    cible = { s:1, tx:(sortieW - CW) / 2, ty:(sortieH - CH) / 2 };
+  } else {
+    const ids = [];
+    COTES.forEach(c => ids.push(c.alar, c.outer, c.inner, ...c.up, c.outBrow));
+    const xs = ids.map(i => P[i].x), ys = ids.map(i => P[i].y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const larg = (x1 - x0) * (mode === 'zoom2' ? 1.15 : 1.3), haut = (y1 - y0) * (mode === 'zoom2' ? 0.9 : 1.75);
+    const k = mode === 'zoom2' ? Math.max(sortieW / larg, sortieH / haut) : Math.min(sortieW / larg, sortieH / haut);
+    // cadre centré sur les sourcils et le nez (un peu de marge au-dessus des sourcils)
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - (y1 - y0) * (mode === 'zoom2' ? 0.08 : 0);
+    cible = { s:k, tx:sortieW / 2 - cx * k, ty:sortieH / 2 - cy * k };
+  }
+  if (!vue) vue = cible;
+  else { const a = 0.25; vue = { s:vue.s + (cible.s - vue.s) * a, tx:vue.tx + (cible.tx - vue.tx) * a, ty:vue.ty + (cible.ty - vue.ty) * a }; }
 }
 
 function boucle() {
   if (!running) return;
   requestAnimationFrame(boucle);
   if (vid.readyState < 2 || !vid.videoWidth) return;
-  // image de la caméra (recadrée en 3:4, miroir pour la caméra avant)
-  const vw = vid.videoWidth, vh = vid.videoHeight, s = Math.max(CW / vw, CH / vh);
-  ctx.save();
-  if (mirror()) { ctx.translate(CW, 0); ctx.scale(-1, 1); }
-  ctx.drawImage(vid, (CW - vw * s) / 2, (CH - vh * s) / 2, vw * s, vh * s);
-  ctx.restore();
-
   const now = performance.now();
   if (!figes && vid.currentTime !== lastTime && landmarker) {
     lastTime = vid.currentTime;
@@ -320,11 +353,23 @@ function boucle() {
     if (res.faceLandmarks && res.faceLandmarks.length) { lisser(versCanvas(res.faceLandmarks[0])); lastSeen = now; }
   }
   const P = figes || pts;
+  calculVue(P);
+
+  // image de la caméra (miroir pour la caméra avant), cadrée selon la vue
+  const vw = vid.videoWidth, vh = vid.videoHeight, s = Math.max(CW / vw, CH / vh);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, sortieW, sortieH);
+  ctx.save();
+  ctx.translate(vue.tx, vue.ty); ctx.scale(vue.s, vue.s);
+  if (mirror()) { ctx.translate(CW, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(vid, (CW - vw * s) / 2, (CH - vh * s) / 2, vw * s, vh * s);
+  ctx.restore();
+
   if (!P) { setEtat('Je cherche ton visage…'); return; }
   if (figes) setEtat('Tracé figé : reste immobile');
   else if (now - lastSeen > 700) setEtat('Visage non détecté (tracé gardé)');
   else setEtat('');
-  dessiner(P, calcul(P));
+  const Pv = P.map(p => ({ x:p.x * vue.s + vue.tx, y:p.y * vue.s + vue.ty }));
+  dessiner(Pv, calcul(Pv));
 }
 
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
