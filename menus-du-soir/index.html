@@ -26,7 +26,7 @@ h3{margin:0 0 6px;font-size:1.05rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
 .ac{position:fixed;z-index:9999;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.2);max-height:260px;overflow-y:auto;max-width:92vw}.ac.hidden{display:none}.aci{padding:10px 14px;cursor:pointer;font-size:1rem}.aci.on,.aci:hover{background:var(--main2)}
-.day.off{background:#f6f2ee;border-style:dashed}
+.day.off{background:#f6f2ee;border-style:dashed}.day.done{background:#eef7ea;border-color:#9ccc8a}.day.done .name{text-decoration:line-through;color:#5b6b52}
 .btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;background:#f1e7dc;color:var(--ink)}
 .btn:hover{filter:brightness(.97)}
 .btn.p{background:var(--main);color:#fff}
@@ -1361,7 +1361,7 @@ function generate(){
   const date=addDays(st.start,i),w=dow(date);
   let day;
   if(old[date]&&old[date].off)day={date,rid:null,sun:null,locked:false,off:true,label:old[date].label||''};
-  else if(old[date]&&old[date].locked&&(old[date].rid?rec(old[date].rid):true))day={...old[date]};
+  else if(old[date]&&(old[date].locked||old[date].done)&&(old[date].rid?rec(old[date].rid):true))day={...old[date]};
   else{day={date,rid:null,sun:null,locked:false};
    if(w===0)day.sun=(sun+S.seed)%SUNDAYS.length;
    else day.rid=pickRecipe(buildCtx(days,i,date),rnd)}
@@ -1427,8 +1427,9 @@ function dayCard(d,i){
   else body=`<div class="name">${esc(r.name)}</div>
   <span class="badge">⏱ ${r.t} min</span><span class="badge" title="Estimation indicative, sans prix">Éco ${stars(r.eco||2)}</span>${r.tags.includes('onepot')?'<span class="badge">One-pot four</span>':''}${r.tags.includes('poisson')?'<span class="badge f">Poisson/scampis</span>':''}
   ${r.alt?`<div class="alt">👦 ${esc(r.alt)}</div>`:''}<div class="veg">🥦 ${esc(r.veg||VEG_DEF)}</div>`}
- return`<div class="card day ${d.locked?'lock':''} ${d.off?'off':''}"><div class="date">${longDate(d.date)}</div>${body}
+ return`<div class="card day ${d.locked?'lock':''} ${d.off?'off':''} ${d.done&&!d.off?'done':''}"><div class="date">${longDate(d.date)}${d.done&&!d.off?' · ✅ fait':''}</div>${body}
  <div class="row noprint" style="margin-top:8px">
+ ${d.off?'':`<button class="btn s ${d.done?'g':''}" data-act="done" data-i="${i}" title="Marquer ce repas comme déjà fait" aria-pressed="${d.done?'true':'false'}">${d.done?'✅ Fait':'☐ Fait'}</button>`}
  ${d.off?`<button class="btn s p" data-act="on" data-i="${i}">Remettre un repas</button><button class="btn s" data-act="off" data-i="${i}">✏️ Modifier le texte</button>`:''}
  ${d.rid?`<button class="btn s" data-act="view" data-id="${d.rid}">📖 Recette</button>`:''}
  <button class="btn s ${d.off?'':'p'}" data-act="chg" data-i="${i}">${d.off?'Choisir un repas':'Changer'}</button>
@@ -1649,7 +1650,7 @@ function saveRec(){
 function dropFromPlan(id){
  if(!S.plan)return 0;let n=0;const rnd=rng(Date.now()%99999);
  S.plan.forEach((d,i)=>{
-  if(d.rid===id){d.rid=pickRecipe(buildCtx(S.plan,i,d.date),rnd);n++}
+  if(d.rid===id&&!d.done){d.rid=pickRecipe(buildCtx(S.plan,i,d.date),rnd);n++}
  });
  return n;
 }
@@ -1674,14 +1675,15 @@ document.addEventListener('click',e=>{
  case'chg':changeModal(i);return;
  case'off':offModal(i);return;
  case'offChip':{const q=$('#offTxt');if(q){q.value=id;q.focus()}return}
- case'offOk':{const q=$('#offTxt');P[i].off=true;P[i].label=(q?q.value:'').trim().slice(0,60);P[i].rid=null;P[i].sun=null;P[i].locked=false;save();closeModal();render();toast('Jour sans repas : retiré du menu et de la liste de courses');return}
- case'on':{P[i].off=false;delete P[i].label;if(dow(P[i].date)===0)P[i].sun=(S.seed+i)%SUNDAYS.length;else P[i].rid=pickRecipe(buildCtx(P,i,P[i].date),rng(Date.now()%100000));save();render();toast('Repas remis : liste de courses mise à jour');return}
- case'setRec':P[i].off=false;delete P[i].label;P[i].rid=id;P[i].sun=null;save();closeModal();render();toast('Ajouté au '+longDate(P[i].date)+' : liste de courses mise à jour');return;
- case'setSun':P[i].off=false;delete P[i].label;P[i].rid=null;P[i].sun=0;save();closeModal();render();return;
- case'rand':{const l=rankDinners(buildCtx(P,i,P[i].date),rng(Date.now()%100000),true).filter(x=>x.r.id!==P[i].rid);if(l.length){P[i].off=false;P[i].rid=l[Math.floor(Math.random()*Math.min(5,l.length))].r.id;P[i].sun=null;save();closeModal();render()}return}
+ case'offOk':{const q=$('#offTxt');P[i].off=true;delete P[i].done;P[i].label=(q?q.value:'').trim().slice(0,60);P[i].rid=null;P[i].sun=null;P[i].locked=false;save();closeModal();render();toast('Jour sans repas : retiré du menu et de la liste de courses');return}
+ case'on':{P[i].off=false;delete P[i].label;delete P[i].done;if(dow(P[i].date)===0)P[i].sun=(S.seed+i)%SUNDAYS.length;else P[i].rid=pickRecipe(buildCtx(P,i,P[i].date),rng(Date.now()%100000));save();render();toast('Repas remis : liste de courses mise à jour');return}
+ case'setRec':P[i].off=false;delete P[i].label;delete P[i].done;P[i].rid=id;P[i].sun=null;save();closeModal();render();toast('Ajouté au '+longDate(P[i].date)+' : liste de courses mise à jour');return;
+ case'setSun':P[i].off=false;delete P[i].label;delete P[i].done;P[i].rid=null;P[i].sun=0;save();closeModal();render();return;
+ case'rand':{const l=rankDinners(buildCtx(P,i,P[i].date),rng(Date.now()%100000),true).filter(x=>x.r.id!==P[i].rid);if(l.length){P[i].off=false;delete P[i].done;P[i].rid=l[Math.floor(Math.random()*Math.min(5,l.length))].r.id;P[i].sun=null;save();closeModal();render()}return}
  case'dislike':{const r=rec(P[i].rid);if(!confirm('Ne plus jamais proposer « '+r.name+' » ?'))return;
   if(!S.banned.includes(r.id))S.banned.push(r.id);
   P[i].rid=pickRecipe(buildCtx(P,i,P[i].date),rng(Date.now()%100000));dropFromPlan(r.id);save();render();toast('Remplacé par : '+rec(P[i].rid).name);return}
+ case'done':P[i].done=!P[i].done;save();render();return;
  case'lock':P[i].locked=!P[i].locked;save();render();return;
  case'chk':return;
  case'uncheck':S.checked={};save();render();return;
@@ -1712,7 +1714,7 @@ document.addEventListener('click',e=>{
  case'saveRec':saveRec();return;
  case'delRec':if(!confirm('Supprimer cette recette ?'))return;S.customRecipes=S.customRecipes.filter(r=>r.id!==id);refreshRec();fixMissing();save();render();return;
  case'saveSet':{const st=S.settings;st.start=$('#rgStart').value||st.start;st.days=Math.min(31,Math.max(7,+$('#rgDays').value||30));st.factor=+$('#rgFac').value;
-  S.plan=(S.plan||[]).filter(d=>(d.locked||d.off)&&d.date>=st.start&&d.date<=addDays(st.start,st.days-1));generate();tab='menu';render();toast('Menu régénéré ✔');return}
+  S.plan=(S.plan||[]).filter(d=>(d.locked||d.off||d.done)&&d.date>=st.start&&d.date<=addDays(st.start,st.days-1));generate();tab='menu';render();toast('Menu régénéré ✔');return}
  case'export':{const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a2.download='menus-du-soir-sauvegarde.json';a2.click();return}
  case'ghSave':{const v=(document.getElementById('ghTok').value||'').trim();if(!v){toast('Colle ton jeton');return}lss(GH_TOK,v);lss(GH_ID,null);lss(GH_BASE,null);syncMsg='Connexion…';render();syncNow(true);return}
  case'ghNow':syncMsg='Synchronisation…';render();syncNow(true);return;
