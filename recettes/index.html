@@ -79,39 +79,21 @@ async function save() {
   } catch (e) { alert("L'enregistrement a échoué. Libère de la place sur l'appareil puis réessaie."); }
 }
 
-/* ---------- Tri du texte d'une vidéo ---------- */
-const RE_ING = /^(ingr[ée]dients?|il (te|vous) faut|liste des courses)\b/i;
-const RE_STEP = /^(pr[ée]paration|[ée]tapes?|recette\s*:|instructions?|r[ée]alisation|m[ée]thode)(?![a-zà-ÿ])/i;
-const RE_QTY = /^(\d+([.,\/]\d+)?|½|¼|¾|une?|deux|trois|quelques|sel\b|poivre\b)\s*(g|gr|kg|ml|cl|dl|l|c\.?\s?[àa]\.?\s?[sc]\.?|cas|cac|cuill\w*|pinc\w*|sachets?|gousses?|bo[iî]tes?|briques?|pots?|tasses?|verres?|tranches?)?(?![a-zà-ÿ])/i;
-const RE_VERB = /^(\d+\s*[.)\-]\s+)?(dans|puis|ensuite|enfin|m[ée]lange|ajoute|verse|fai[st]|faites|coupe|[ée]mince|pr[ée]chauffe|enfourne|cui[st]|laisse|sers|servez|incorpore|fouette|[ée]tale|d[ée]pose|mets|mettez|[ée]pluche|mixe)/i;
-
-function parseText(text) {
-  const out = {title: '', ing: [], steps: [], notes: []};
-  const clean = String(text || '').replace(/\r/g, '')
-    .replace(/#[^\s#]+/g, '')                       // mots-dièse
-    .replace(/\s*([•▪◦●✅🔸🔹👉])\s*/gu, '\n$1 ')
-    .replace(/\s+[-–]\s+(?=\d)/g, '\n')
-    .replace(/(ingr[ée]dients?\s*:|pr[ée]paration\s*:|[ée]tapes\s*:)/gi, '\n$1\n');
-  // Recette écrite d'un seul bloc : on repère « La recette 👇 » puis on coupe phrase par phrase.
-  const spread = clean
-    .replace(/(?:la )?recette\s*(?:👇|⬇️?|⤵️?)\p{Emoji_Modifier}?/giu, '\nPréparation :\n')
-    .split('\n').flatMap(l => l.length < 160 ? [l] : l
-      .split(/(?<=[.!?…)✨])\s+(?=[A-ZÀ-Ý])|\s+(?=-\s)|\s+(?=(?:Ici|Enfourne|Ajoute|Mélange|Verse|Coupe|Préchauffe|Sers)(?![a-zà-ÿ]))|(?<=\p{Extended_Pictographic})\s+(?=[A-ZÀ-Ý])/u));
-  let mode = '';
-  for (let l of lines(spread.join('\n'))) {
-    const bare = l.replace(/^[^0-9a-zà-ÿ½¼¾]+/i, '').trim();
-    if (!bare) continue;
-    if (RE_ING.test(bare)) { mode = 'ing'; continue; }
-    if (RE_STEP.test(bare)) { mode = 'steps'; const rest = bare.replace(RE_STEP, '').replace(/^\s*:?\s*/, ''); if (rest) out.steps.push(rest); continue; }
-    const numbered = /^\d+\s*[.)]\s+/.test(bare);
-    if (RE_VERB.test(bare) || (numbered && mode !== 'ing')) out.steps.push(bare.replace(/^\d+\s*[.)]\s+/, ''));
-    else if (mode === 'steps') out.steps.push(bare);
-    else if (mode === 'ing' || (RE_QTY.test(bare) && bare.length < (/^\d|^[½¼¾]/.test(bare) ? 90 : 45) && bare !== bare.toUpperCase())) out.ing.push(bare);
-    else if (!out.title) out.title = bare.slice(0, 70);
-    else out.notes.push(bare);
-  }
-  return out;
+/* ---------- Texte d'une vidéo : titre + un seul cadre modifiable ---------- */
+function tidy(text) {
+  return String(text || '').replace(/\r/g, '')
+    .replace(/#[^\s#]+/g, '')                              // mots-dièse
+    .replace(/[ \t]+(?=(-|•|\d{1,2}[.)])[ \t])/g, '\n')    // listes et numéros à la ligne
+    .replace(/([.!?])[ \t]+(?=\p{Lu})/gu, '$1\n')          // une phrase par ligne
+    .replace(/[ \t]{2,}/g, '\n')
+    .replace(/\n{3,}/g, '\n\n').trim();
 }
+function titleOf(text) {
+  const first = (String(text).split('\n')[0] || '').trim();
+  return first.length <= 60 ? first : first.slice(0, 60).replace(/\s+\S*$/, '') + '…';
+}
+// Les fiches enregistrées avant ce changement avaient trois cadres : on les réunit.
+const textOf = r => r.text ?? [r.ing, r.steps, r.notes].filter(Boolean).join('\n\n');
 
 /* ---------- Réception d'un partage (tout est après le # : rien n'est envoyé sur internet) ---------- */
 function unjson(s) { try { return JSON.parse('"' + s + '"'); } catch (e) { return s; } }
@@ -133,9 +115,8 @@ function readShare() {
   return true;
 }
 function openDraft(text, link, photo) {
-  const r = parseText(text);
-  draft = {id: '', title: r.title, cat: 'À trier', time: '', ing: r.ing.join('\n'), steps: r.steps.join('\n'),
-           notes: r.notes.join('\n'), link: link || '', photo: photo || '', raw: text};
+  const t = tidy(text);
+  draft = {id: '', title: titleOf(t), cat: 'À trier', time: '', text: t, link: link || '', photo: photo || ''};
   view = 'edit';
 }
 function shrink(file) {
@@ -161,7 +142,7 @@ function render() {
 const tile = r => `<button class="tile" data-open="${esc(r.id)}">${r.photo ? `<img src="${esc(r.photo)}" alt="">` : '<div class="ph">🍽️</div>'}<div class="t">${esc(r.title)}</div></button>`;
 function found() {
   const q = query.toLowerCase();
-  return data.recipes.filter(r => (!cat || r.cat === cat) && (!q || (r.title + ' ' + r.ing).toLowerCase().includes(q)));
+  return data.recipes.filter(r => (!cat || r.cat === cat) && (!q || (r.title + ' ' + textOf(r)).toLowerCase().includes(q)));
 }
 function grid() {
   const l = found();
@@ -187,11 +168,8 @@ function vEdit() {
   <label for="f-title">Nom du plat</label><input id="f-title" value="${esc(d.title)}">
   <label for="f-cat">Dossier</label><select id="f-cat">${CATS.map(c => `<option ${c === d.cat ? 'selected' : ''}>${c}</option>`).join('')}</select>
   <label for="f-time">Temps de préparation (facultatif)</label><input id="f-time" value="${esc(d.time)}">
-  <label for="f-ing">Ingrédients (un par ligne)</label><textarea id="f-ing">${esc(d.ing)}</textarea>
-  <label for="f-steps">Étapes (une par ligne)</label><textarea id="f-steps">${esc(d.steps)}</textarea>
-  <label for="f-notes">Notes</label><textarea id="f-notes">${esc(d.notes)}</textarea>
+  <label for="f-text">Recette</label><textarea id="f-text" style="min-height:320px">${esc(d.text)}</textarea>
   <label for="f-link">Lien</label><input id="f-link" value="${esc(d.link)}">
-  ${d.raw ? `<details><summary>Voir le texte reçu</summary><p class="mut" style="white-space:pre-wrap">${esc(d.raw)}</p></details>` : ''}
   <div class="row"><button class="btn p" data-act="save">Enregistrer</button><button class="btn" data-act="cancel">Annuler</button></div></div>`;
   $('app').oninput = e => { const k = e.target.id.slice(2); if (k in draft && k !== 'photo') draft[k] = e.target.value; };
   $('f-cat').onchange = e => draft.cat = e.target.value;
@@ -207,16 +185,13 @@ function vShow() {
   $('app').innerHTML = `${r.photo ? `<img class="hero" src="${esc(r.photo)}" alt="">` : ''}
   <h2>${esc(r.title)}</h2><p class="mut">${esc(r.cat)}${r.time ? ' · ' + esc(r.time) : ''}</p>
   ${safe ? `<p><a href="${esc(r.link)}" target="_blank" rel="noopener">▶️ Revoir la vidéo</a></p>` : ''}
-  ${r.ing ? `<div class="card"><h2>Ingrédients</h2><ul class="chk">${lines(r.ing).map(i => `<li><label><input type="checkbox"><span>${esc(i)}</span></label></li>`).join('')}</ul>
-    <div class="row"><button class="btn p" data-act="toshop">🛒 Ajouter aux courses</button></div></div>` : ''}
-  ${r.steps ? `<div class="card"><h2>Préparation</h2><ol>${lines(r.steps).map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>` : ''}
-  ${r.notes ? `<div class="card"><h2>Notes</h2><p style="white-space:pre-wrap">${esc(r.notes)}</p></div>` : ''}
+  <div class="card"><p style="white-space:pre-wrap;margin:0">${esc(textOf(r))}</p></div>
   <div class="row"><button class="btn" data-act="edit">✏️ Modifier</button><button class="btn" data-act="del">🗑️ Supprimer</button></div>`;
 }
 function vPlan() {
   const opts = sel => '<option value="">—</option>' + data.recipes.map(r => `<option value="${esc(r.id)}" ${r.id === sel ? 'selected' : ''}>${esc(r.title)}</option>`).join('');
   $('app').innerHTML = DAYS.map((d, i) => `<label for="d${i}">${d}</label><select id="d${i}" data-day="${i}">${opts(data.plan[i])}</select>`).join('') +
-    `<div class="row"><button class="btn p" data-act="weekshop">🛒 Ajouter la semaine aux courses</button><button class="btn" data-act="weekclear">Vider</button></div>`;
+    `<div class="row"><button class="btn" data-act="weekclear">Vider</button></div>`;
   document.querySelectorAll('[data-day]').forEach(s => s.onchange = () => { data.plan[s.dataset.day] = s.value; save(); });
 }
 function vShop() {
@@ -228,24 +203,16 @@ function vShop() {
 function vHelp() {
   const base = location.origin + location.pathname;
   $('app').innerHTML = `<div class="card"><h2>Partager depuis TikTok (à faire une seule fois)</h2>
-  <p>Ouvre l'appli <b>Raccourcis</b>, touche <b>+</b>, nomme-le « Ma recette ». Dans les détails (ⓘ), active <b>Afficher dans la feuille de partage</b>. Ajoute ces actions dans l'ordre. Les noms peuvent varier un peu selon ta version d'iOS.</p>
+  <p>Dans l'appli <b>Raccourcis</b>, crée « Ma recette » et active <b>Afficher dans la feuille de partage</b> (ⓘ). Actions, dans l'ordre :</p>
   <ol>
-   <li><b>Obtenir les URL</b> de « Entrée du raccourci ».</li>
-   <li><b>Obtenir le contenu de l'URL</b> (ces URL).</li>
-   <li><b>Obtenir une correspondance de texte</b> dans ce contenu, avec :<br><code>(?&lt;="desc":")(?:\\\\.|[^"\\\\])*</code></li>
-   <li><b>Obtenir un élément de la liste</b> : premier élément.</li>
-   <li><b>Encoder l'URL</b> (cet élément). Renomme le résultat « Texte ».</li>
-   <li><b>Obtenir une correspondance de texte</b> dans le <i>contenu de l'étape 2</i>, avec :<br><code>(?&lt;="cover":")[^"]+</code></li>
-   <li><b>Obtenir un élément de la liste</b> : premier élément.</li>
-   <li><b>Remplacer le texte</b> : <code>\\u002F</code> par <code>/</code> (expression régulière désactivée).</li>
-   <li><b>Obtenir le contenu de l'URL</b> (ce texte mis à jour) : c'est la photo.</li>
-   <li><b>Redimensionner l'image</b> : largeur 400.</li>
-   <li><b>Convertir l'image</b> en JPEG, qualité moyenne.</li>
-   <li><b>Encoder en base64</b>, sauts de ligne : aucun.</li>
-   <li><b>Encoder l'URL</b> (ce base64). Renomme le résultat « Photo ».</li>
-   <li><b>Encoder l'URL</b> (les URL de l'étape 1). Renomme le résultat « Lien ».</li>
-   <li><b>Texte</b> :<br><code>${esc(base)}#t=[Texte]&amp;p=[Photo]&amp;l=[Lien]</code><br>Remplace chaque mot entre crochets par la variable du même nom.</li>
-   <li><b>Ouvrir les URL</b> (ce texte).</li>
+   <li><b>Obtenir les URL</b> de « Entrée de raccourci ».</li>
+   <li><b>Obtenir le contenu de l'URL</b>.</li>
+   <li><b>Définir le nom</b> de ce contenu sur <code>page.txt</code>.</li>
+   <li><b>Correspondre au texte</b> dans « Élément renommé » :<br><code>(?&lt;="desc":")(?:\\.|[^"\\])*</code></li>
+   <li><b>Obtenir l'élément de la liste</b> : premier élément.</li>
+   <li><b>Encodage d'URL</b> (Encoder) de cet élément.</li>
+   <li><b>Texte</b> : <code>${esc(base)}#t=</code> suivi de la variable « Texte d'URL encodée ».</li>
+   <li><b>Ouvrir les URL</b> : ce Texte.</li>
   </ol>
   <p class="mut">Garde l'appli dans <b>Safari</b> (ajoute-la en favori, pas sur l'écran d'accueil). Safari peut effacer les données d'un site non visité pendant plusieurs jours : fais des sauvegardes.</p></div>
   <div class="card"><h2>Sauvegarde</h2>
@@ -263,7 +230,6 @@ function vHelp() {
 }
 
 /* ---------- Actions ---------- */
-const toShop = r => lines(r.ing).forEach(text => data.shop.push({text, from: r.title, done: false}));
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
@@ -275,18 +241,16 @@ document.addEventListener('click', async e => {
     case 'parse': if (!$('paste').value.trim() && !$('plink').value.trim()) return;
       openDraft($('paste').value, $('plink').value.trim(), ''); break;
     case 'save': {
-      const {raw, ...rec} = draft;
+      const rec = {...draft};
       rec.title = rec.title.trim() || 'Recette sans nom';
       if (rec.id) data.recipes[data.recipes.findIndex(x => x.id === rec.id)] = rec;
       else { rec.id = Date.now().toString(36); data.recipes.unshift(rec); }
       await save(); current = rec.id; view = 'show'; break;
     }
     case 'cancel': view = draft.id ? 'show' : 'list'; break;
-    case 'edit': draft = {...r}; view = 'edit'; break;
+    case 'edit': draft = {...r, text: textOf(r)}; view = 'edit'; break;
     case 'del': if (!confirm('Supprimer « ' + r.title + ' » ?')) return;
       data.recipes = data.recipes.filter(x => x !== r); await save(); view = 'list'; break;
-    case 'toshop': toShop(r); await save(); b.textContent = '✅ Ajouté'; return;
-    case 'weekshop': DAYS.forEach((_, i) => { const x = data.recipes.find(y => y.id === data.plan[i]); if (x) toShop(x); }); await save(); view = 'shop'; break;
     case 'weekclear': data.plan = {}; await save(); break;
     case 'item': { const t = $('item').value.trim(); if (!t) return; data.shop.push({text: t, done: false}); await save(); break; }
     case 'cleandone': data.shop = data.shop.filter(s => !s.done); await save(); break;
