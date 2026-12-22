@@ -133,6 +133,9 @@ async function readShare() {
     try { v = decodeURIComponent(v); } catch (e) {}
     p[part.slice(0, i)] = v;
   }
+  // Secours : n'importe quelle adresse placée après le texte, quel que soit le nom écrit devant.
+  const rest = location.hash.includes('&') ? location.hash.slice(location.hash.indexOf('&') + 1) : '';
+  if (!rawLink) rawLink = (rest.match(/https?(?::|%3A).*$/i) || [''])[0];
   if (rawLink) {
     if (!/^https?:/i.test(rawLink)) { try { rawLink = decodeURIComponent(rawLink); } catch (e) {} }
     p.l = rawLink.trim().split(/\s/)[0];
@@ -146,7 +149,7 @@ async function readShare() {
   let r = data.recipes.find(x => x.text === text);
   if (r && p.l && !r.link) { r.link = p.l; r.u = Date.now(); await save(); }
   if (!r) {
-    r = {id: newId(), title: titleOf(text) || 'Recette sans nom', cat: 'Autre', text, link: p.l || '', photo, u: Date.now()};
+    r = {recu: p.l ? '' : rest.slice(0, 80) || '(rien après le texte)',id: newId(), title: titleOf(text) || 'Recette sans nom', cat: 'Autre', text, link: p.l || '', photo, u: Date.now()};
     data.recipes.unshift(r);
     await save();
   }
@@ -204,10 +207,13 @@ function render() {
     $('app').innerHTML = `<label for="f-title">Titre</label><input id="f-title" value="${esc(d.title)}">
     <label for="f-cat">Onglet</label><select id="f-cat">${cats().map(c => `<option ${c === d.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
     <label for="f-text">Recette</label><textarea id="f-text">${esc(d.text)}</textarea>
+    <label for="f-link">Lien de la vidéo (facultatif)</label><input id="f-link" type="url" value="${esc(d.link)}">
+    ${!d.link && d.recu ? `<p class="mut">Lien non reçu au partage. Fin reçue : ${esc(d.recu)}</p>` : ''}
     <label for="f-photo">Photo (facultatif)</label>${d.photo ? `<img class="photo" src="${esc(d.photo)}" alt="">` : ''}<input id="f-photo" type="file" accept="image/*">
     <div class="row"><button class="btn p" data-act="save">Enregistrer</button><button class="btn" data-act="cancel">Annuler</button></div>`;
     $('f-title').oninput = e => d.title = e.target.value;
     $('f-text').oninput = e => d.text = e.target.value;
+    $('f-link').oninput = e => d.link = e.target.value.trim();
     $('f-cat').onchange = e => d.cat = e.target.value;
     $('f-photo').onchange = async e => {
       if (!e.target.files[0]) return;
