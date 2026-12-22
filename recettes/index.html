@@ -40,7 +40,7 @@ details{margin-top:40px;color:var(--mut);font-size:.95rem}
 <main id="app"></main>
 <script>
 'use strict';
-const BASE = ['Apéro','Entrée','Plat','Dessert','Snack','Four','Fêtes'];
+const BASE = ['Apéro','Entrée','Plat','Dessert','Snack','Four','Fêtes','Asiatique'];
 const cats = () => [...BASE, ...(data.tabs || []), 'Autre'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
