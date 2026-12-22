@@ -40,7 +40,8 @@ details{margin-top:40px;color:var(--mut);font-size:.95rem}
 <main id="app"></main>
 <script>
 'use strict';
-const CATS = ['Apéro','Entrée','Plat','Dessert','Snack','Four','Autre'];
+const BASE = ['Apéro','Entrée','Plat','Dessert','Snack','Four','Fêtes'];
+const cats = () => [...BASE, ...(data.tabs || []), 'Autre'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let data = {recipes: []};
@@ -86,7 +87,17 @@ function titleOf(text) {
 }
 // Les fiches enregistrées avec les anciennes versions restent lisibles.
 const textOf = r => r.text ?? [r.ing, r.steps, r.notes].filter(Boolean).join('\n\n');
-const catOf = r => CATS.includes(r.cat) ? r.cat : 'Autre';
+const catOf = r => cats().includes(r.cat) ? r.cat : 'Autre';
+
+async function addTab() {
+  const name = (prompt('Nom du nouvel onglet :') || '').trim().slice(0, 20);
+  if (!name) return '';
+  const same = ['Tout', ...cats()].find(c => c.toLowerCase() === name.toLowerCase());
+  if (same) return same;
+  data.tabs = [...(data.tabs || []), name];
+  await save();
+  return name;
+}
 const newId = () => Date.now().toString(36);
 
 /* ---------- Réception d'un partage (tout est après le # : rien n'est envoyé sur internet) ---------- */
@@ -135,13 +146,14 @@ const entries = () => found().map(r => `<button class="entry" data-open="${esc(r
   || '<p class="mut">Pas encore de recette sur cette page.</p>';
 
 function render() {
-  $('tabs').innerHTML = ['Tout', ...CATS].map(c => `<button data-tab="${c}" class="${tab === c ? 'on' : ''}">${c}</button>`).join('');
+  $('tabs').innerHTML = ['Tout', ...cats()].map(c => `<button data-tab="${esc(c)}" class="${tab === c ? 'on' : ''}">${esc(c)}</button>`).join('') +
+    '<button data-act="addtab" aria-label="Ajouter un onglet">＋</button>';
   const r = data.recipes.find(x => x.id === current);
   if ((view === 'show' || view === 'pick') && !r) view = 'list';
   if (view === 'list') {
     $('app').innerHTML = `<input id="q" type="search" placeholder="Chercher une recette" value="${esc(query)}">
     <div id="list">${entries()}</div>
-    <div class="row"><button class="btn" data-act="new">✏️ Écrire une recette</button></div>
+    <div class="row"><button class="btn" data-act="new">✏️ Écrire une recette</button>${(data.tabs || []).includes(tab) ? '<button class="btn" data-act="deltab">Supprimer cet onglet</button>' : ''}</div>
     <details><summary>Sauvegarder mon livre</summary>
     <div class="row"><button class="btn" data-act="export">Télécharger la sauvegarde</button></div>
     <label for="imp">Restaurer une sauvegarde</label><input id="imp" type="file" accept=".json,application/json"></details>`;
@@ -149,7 +161,7 @@ function render() {
     $('imp').onchange = restore;
   } else if (view === 'pick') {
     $('app').innerHTML = `<h2>Dans quel onglet la ranger ?</h2><p class="mut">${esc(r.title)}</p>
-    <div class="pick">${CATS.map(c => `<button class="btn" data-pick="${c}">${c}</button>`).join('')}</div>`;
+    <div class="pick">${cats().map(c => `<button class="btn" data-pick="${esc(c)}">${esc(c)}</button>`).join('')}<button class="btn" data-act="pickaddtab">＋ Nouvel onglet</button></div>`;
   } else if (view === 'show') {
     $('app').innerHTML = `<h2>${esc(r.title)}</h2>
     ${r.photo ? `<img class="photo" src="${esc(r.photo)}" alt="">` : ''}
@@ -159,7 +171,7 @@ function render() {
   } else {
     const d = draft;
     $('app').innerHTML = `<label for="f-title">Titre</label><input id="f-title" value="${esc(d.title)}">
-    <label for="f-cat">Onglet</label><select id="f-cat">${CATS.map(c => `<option ${c === d.cat ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    <label for="f-cat">Onglet</label><select id="f-cat">${cats().map(c => `<option ${c === d.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
     <label for="f-text">Recette</label><textarea id="f-text">${esc(d.text)}</textarea>
     <label for="f-photo">Photo (facultatif)</label>${d.photo ? `<img class="photo" src="${esc(d.photo)}" alt="">` : ''}<input id="f-photo" type="file" accept="image/*">
     <div class="row"><button class="btn p" data-act="save">Enregistrer</button><button class="btn" data-act="cancel">Annuler</button></div>`;
@@ -189,6 +201,13 @@ document.addEventListener('click', async e => {
   else if (d.open) { current = d.open; view = 'show'; }
   else if (d.pick) { r.cat = d.pick; await save(); tab = d.pick; view = 'show'; }
   else if (d.act === 'back') view = 'list';
+  else if (d.act === 'addtab') { const n = await addTab(); if (!n) return; if (view === 'list') tab = n; }
+  else if (d.act === 'pickaddtab') { const n = await addTab(); if (!n || n === 'Tout') return; r.cat = n; await save(); tab = n; view = 'show'; }
+  else if (d.act === 'deltab') {
+    if (!confirm('Supprimer l\'onglet « ' + tab + ' » ? Ses recettes iront dans « Autre ».')) return;
+    data.recipes.forEach(x => { if (x.cat === tab) x.cat = 'Autre'; });
+    data.tabs = data.tabs.filter(t => t !== tab); await save(); tab = 'Tout';
+  }
   else if (d.act === 'new') { draft = {id: '', title: '', cat: tab === 'Tout' ? 'Plat' : tab, text: '', link: '', photo: ''}; view = 'edit'; }
   else if (d.act === 'edit') { draft = {...r, cat: catOf(r), text: textOf(r)}; view = 'edit'; }
   else if (d.act === 'cancel') view = draft.id ? 'show' : 'list';
