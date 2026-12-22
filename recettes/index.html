@@ -83,8 +83,9 @@ async function save() {
 function tidy(text) {
   return String(text || '').replace(/\r/g, '')
     .replace(/#[^\s#]+/g, '')                              // mots-dièse
-    .replace(/[ \t]+(?=(-|•|\d{1,2}[.)])[ \t])/g, '\n')    // listes et numéros à la ligne
-    .replace(/([.!?])[ \t]+(?=\p{Lu})/gu, '$1\n')          // une phrase par ligne
+    .replace(/[ \t]+(?=(•|\d{1,2}[.)])[ \t])/g, '\n')      // puces et numéros à la ligne
+    .replace(/(?<=[.!?:)])[ \t]+(?=-[ \t])/g, '\n')         // listes à tirets
+    .replace(/(?<!\b\d{1,2}(?=\.))([.!?])[ \t]+(?=\p{Lu})/gu, '$1\n')          // une phrase par ligne
     .replace(/[ \t]{2,}/g, '\n')
     .replace(/\n{3,}/g, '\n\n').trim();
 }
