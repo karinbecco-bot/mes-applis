@@ -72,6 +72,24 @@ async function save() {
   } catch (e) { alert("L'enregistrement a échoué. Libère de la place sur l'appareil puis réessaie."); }
 }
 
+// Demande au navigateur de ne pas effacer le livre de lui-même (il peut refuser).
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- Sauvegarde dans un fichier (à garder dans iCloud Drive) ---------- */
+const pending = () => data.recipes.filter(r => (r.u || 1) > (data.backupAt || 0)).length;
+async function backup() {
+  const at = Date.now();
+  const name = 'mon-livre-de-recettes-' + new Date().toISOString().slice(0, 10) + '.json';
+  const file = new File([JSON.stringify(data)], name, {type: 'application/json'});
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file]}); } catch (e) { return; }   // partage annulé
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = name; a.click();
+  }
+  data.backupAt = at; await save(); render();
+}
+
 /* ---------- Texte d'une vidéo ---------- */
 function tidy(text) {
   return String(text || '').replace(/\r/g, '')
@@ -119,7 +137,7 @@ async function readShare() {
   // La recette est enregistrée tout de suite : elle ne peut pas se perdre.
   let r = data.recipes.find(x => x.text === text && x.link === (p.l || ''));
   if (!r) {
-    r = {id: newId(), title: titleOf(text) || 'Recette sans nom', cat: 'Autre', text, link: p.l || '', photo};
+    r = {id: newId(), title: titleOf(text) || 'Recette sans nom', cat: 'Autre', text, link: p.l || '', photo, u: Date.now()};
     data.recipes.unshift(r);
     await save();
   }
@@ -152,11 +170,13 @@ function render() {
   if ((view === 'show' || view === 'pick') && !r) view = 'list';
   if (view === 'list') {
     $('app').innerHTML = `<input id="q" type="search" placeholder="Chercher une recette" value="${esc(query)}">
+    ${pending() ? `<p class="mut">⚠️ ${pending()} recette(s) pas encore sauvegardée(s).<br><button class="btn p" data-act="export">💾 Sauvegarder</button></p>` : ''}
     <div id="list">${entries()}</div>
     <div class="row"><button class="btn" data-act="new">✏️ Écrire une recette</button>${(data.tabs || []).includes(tab) ? '<button class="btn" data-act="deltab">Supprimer cet onglet</button>' : ''}</div>
-    <details><summary>Sauvegarder mon livre</summary>
-    <div class="row"><button class="btn" data-act="export">Télécharger la sauvegarde</button></div>
-    <label for="imp">Restaurer une sauvegarde</label><input id="imp" type="file" accept=".json,application/json"></details>`;
+    <details><summary>Sauvegarde et nouvel iPhone</summary>
+    <div class="row"><button class="btn" data-act="export">💾 Sauvegarder mon livre</button></div>
+    <p>Choisis « Enregistrer dans Fichiers », puis « iCloud Drive ».</p>
+    <label for="imp">Récupérer une sauvegarde (ajoute les recettes manquantes)</label><input id="imp" type="file" accept=".json,application/json"></details>`;
     $('q').oninput = e => { query = e.target.value; $('list').innerHTML = entries(); };
     $('imp').onchange = restore;
   } else if (view === 'pick') {
@@ -188,8 +208,12 @@ async function restore(e) {
   try {
     const d = JSON.parse(await e.target.files[0].text());
     if (!Array.isArray(d.recipes)) throw 0;
-    if (!confirm(`Remplacer tes ${data.recipes.length} recettes par les ${d.recipes.length} de la sauvegarde ?`)) return;
-    data = d; await save(); render();
+    const have = new Set(data.recipes.map(r => r.id));
+    const add = d.recipes.filter(r => r && r.id && !have.has(r.id));
+    data.recipes.push(...add);
+    data.tabs = [...new Set([...(data.tabs || []), ...(d.tabs || [])])].filter(t => !BASE.includes(t) && t !== 'Autre');
+    await save(); tab = 'Tout'; render();
+    alert(add.length + ' recette(s) ajoutée(s). Ton livre en contient ' + data.recipes.length + '.');
   } catch (x) { alert("Ce fichier n'est pas une sauvegarde de ce livre."); }
 }
 
@@ -199,31 +223,28 @@ document.addEventListener('click', async e => {
   const r = data.recipes.find(x => x.id === current);
   if (d.tab) { tab = d.tab; view = 'list'; }
   else if (d.open) { current = d.open; view = 'show'; }
-  else if (d.pick) { r.cat = d.pick; await save(); tab = d.pick; view = 'show'; }
+  else if (d.pick) { r.cat = d.pick; r.u = Date.now(); await save(); tab = d.pick; view = 'show'; }
   else if (d.act === 'back') view = 'list';
   else if (d.act === 'addtab') { const n = await addTab(); if (!n) return; if (view === 'list') tab = n; }
-  else if (d.act === 'pickaddtab') { const n = await addTab(); if (!n || n === 'Tout') return; r.cat = n; await save(); tab = n; view = 'show'; }
+  else if (d.act === 'pickaddtab') { const n = await addTab(); if (!n || n === 'Tout') return; r.cat = n; r.u = Date.now(); await save(); tab = n; view = 'show'; }
   else if (d.act === 'deltab') {
     if (!confirm('Supprimer l\'onglet « ' + tab + ' » ? Ses recettes iront dans « Autre ».')) return;
-    data.recipes.forEach(x => { if (x.cat === tab) x.cat = 'Autre'; });
+    data.recipes.forEach(x => { if (x.cat === tab) { x.cat = 'Autre'; x.u = Date.now(); } });
     data.tabs = data.tabs.filter(t => t !== tab); await save(); tab = 'Tout';
   }
   else if (d.act === 'new') { draft = {id: '', title: '', cat: tab === 'Tout' ? 'Plat' : tab, text: '', link: '', photo: ''}; view = 'edit'; }
   else if (d.act === 'edit') { draft = {...r, cat: catOf(r), text: textOf(r)}; view = 'edit'; }
   else if (d.act === 'cancel') view = draft.id ? 'show' : 'list';
   else if (d.act === 'save') {
-    const rec = {...draft, title: draft.title.trim() || 'Recette sans nom'};
+    const rec = {...draft, title: draft.title.trim() || 'Recette sans nom', u: Date.now()};
     if (rec.id) data.recipes[data.recipes.findIndex(x => x.id === rec.id)] = rec;
     else { rec.id = newId(); data.recipes.unshift(rec); }
     await save(); current = rec.id; tab = rec.cat; view = 'show';
   } else if (d.act === 'del') {
     if (!confirm('Supprimer « ' + r.title + ' » ?')) return;
     data.recipes = data.recipes.filter(x => x !== r); await save(); view = 'list';
-  } else if (d.act === 'export') {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'}));
-    a.download = 'mon-livre-de-recettes.json'; a.click(); return;
-  } else return;
+  } else if (d.act === 'export') { await backup(); return; }
+  else return;
   scrollTo(0, 0); render();
 });
 
