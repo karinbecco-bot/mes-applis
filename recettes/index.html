@@ -3,56 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ma Marmite</title>
-<meta name="theme-color" content="#9d174d">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
+<title>Mon livre de recettes</title>
+<meta name="theme-color" content="#7a2e2e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
 <style>
-:root{--bg:#fff7f9;--card:#fff;--ink:#2a1f24;--mut:#75656c;--main:#9d174d;--soft:#fce7f0;--line:#f1dbe4}
+:root{--cover:#7a2e2e;--paper:#fffaf0;--ink:#33261f;--mut:#8a776a;--line:#e6d8c3}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;padding-bottom:90px}
-header{background:var(--main);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
-header h1{margin:0;font-size:1.35rem}
-main{max-width:800px;margin:0 auto;padding:14px 12px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav button{flex:1;border:0;background:none;font:inherit;font-size:.78rem;color:var(--mut);padding:4px}
-nav button b{display:block;font-size:1.35rem}
-nav button.on{color:var(--main);font-weight:700}
-button,input,select,textarea{font:inherit;font-size:16px}
-input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-textarea{min-height:120px}
+body{margin:0;background:var(--cover);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.5}
+header{color:#fdf1dc;text-align:center;padding:calc(14px + env(safe-area-inset-top)) 12px 10px}
+header h1{margin:0;font-size:1.5rem;font-weight:400;letter-spacing:.02em}
+#tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:720px;margin:0 auto;padding:0 8px}
+#tabs button{border:0;border-radius:10px 10px 0 0;background:#e9d5b5;color:var(--ink);padding:9px 12px}
+#tabs button.on{background:var(--paper);font-weight:700}
+main{max-width:720px;margin:0 auto;background:var(--paper);min-height:75vh;padding:18px 18px calc(40px + env(safe-area-inset-bottom));box-shadow:inset 8px 0 14px -10px rgba(0,0,0,.3)}
+button,input,textarea,select{font:inherit;font-size:17px;cursor:pointer}
+input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:text}
+textarea{min-height:340px}
 label{display:block;font-weight:700;margin:12px 0 4px}
-.btn{border:0;border-radius:12px;padding:11px 15px;background:var(--soft);color:var(--ink);font-weight:700;cursor:pointer}
-.btn.p{background:var(--main);color:#fff}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;padding:0;cursor:pointer;color:inherit}
-.tile img,.tile .ph{width:100%;height:150px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--soft)}
-.tile div.t{padding:8px 10px;font-weight:700;font-size:.92rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.hero{width:100%;max-height:420px;object-fit:cover;border-radius:16px}
-.mut{color:var(--mut);font-size:.9rem}
-ul.chk{list-style:none;padding:0;margin:0}
-ul.chk li label{display:flex;gap:10px;font-weight:400;margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
-ul.chk input{width:22px;height:22px;flex:none}
-ul.chk input:checked+span{text-decoration:line-through;color:var(--mut)}
-ol li{margin-bottom:8px}
-h2{font-size:1.15rem;color:var(--main);margin:16px 0 8px}
-code{background:var(--soft);padding:2px 5px;border-radius:5px;word-break:break-all;user-select:all}
+h2{font-weight:400;font-size:1.45rem;text-align:center;border-bottom:2px solid var(--line);padding-bottom:8px;margin:0 0 14px}
+.entry{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px dotted #c9b597;padding:12px 2px;color:inherit}
+.entry img{width:52px;height:52px;object-fit:cover;border-radius:8px}
+.btn{border:1px solid var(--line);border-radius:10px;background:#f3e6cf;color:var(--ink);padding:11px 16px}
+.btn.p{background:var(--cover);border-color:var(--cover);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick .btn{padding:18px 8px;font-size:1.15rem}
+.photo{display:block;max-width:100%;max-height:380px;margin:0 auto 14px;border-radius:10px}
+.text{white-space:pre-wrap;overflow-wrap:anywhere}
+.mut{color:var(--mut);text-align:center}
+details{margin-top:40px;color:var(--mut);font-size:.95rem}
 </style>
 </head>
 <body>
-<header><h1>🍲 Ma Marmite</h1></header>
+<header><h1>📖 Mon livre de recettes</h1></header>
+<div id="tabs"></div>
 <main id="app"></main>
-<nav id="nav"></nav>
 <script>
 'use strict';
-const CATS = ['À trier','Soupes','Plats','Pâtes','Viandes','Poissons','Tartes','Desserts','Apéro','Petit-déj'];
-const DAYS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const CATS = ['Apéro','Entrée','Plat','Dessert','Snack','Four','Autre'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
-let data = {recipes: [], plan: {}, shop: []};
-let view = 'list', current = null, draft = null, cat = '', query = '';
+let data = {recipes: []};
+let view = 'list', current = null, draft = null, tab = 'Tout', query = '';
 
 /* ---------- Stockage (sur l'appareil uniquement) ---------- */
 let dbp = new Promise((ok, ko) => {
@@ -79,27 +71,27 @@ async function save() {
   } catch (e) { alert("L'enregistrement a échoué. Libère de la place sur l'appareil puis réessaie."); }
 }
 
-/* ---------- Texte d'une vidéo : titre + un seul cadre modifiable ---------- */
+/* ---------- Texte d'une vidéo ---------- */
 function tidy(text) {
   return String(text || '').replace(/\r/g, '')
-    .replace(/#[^\s#]+/g, '')                              // mots-dièse
-    .replace(/[ \t]+(?=(•|\d{1,2}[.)])[ \t])/g, '\n')      // puces et numéros à la ligne
-    .replace(/(?<=[.!?:)])[ \t]+(?=-[ \t])/g, '\n')         // listes à tirets
-    .replace(/(?<!\b\d{1,2}(?=\.))([.!?])[ \t]+(?=\p{Lu})/gu, '$1\n')          // une phrase par ligne
-    .replace(/[ \t]{2,}/g, '\n')
-    .replace(/\n{3,}/g, '\n\n').trim();
+    .replace(/#[^\s#]+/g, '')                                   // mots-dièse
+    .replace(/[ \t]+(?=(•|\d{1,2}[.)])[ \t])/g, '\n')           // puces et numéros à la ligne
+    .replace(/(?<=[.!?:)])[ \t]+(?=-[ \t])/g, '\n')             // listes à tirets
+    .replace(/(?<!\b\d{1,2}(?=\.))([.!?])[ \t]+(?=\p{Lu})/gu, '$1\n')
+    .replace(/[ \t]{2,}/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 function titleOf(text) {
   const first = (String(text).split('\n')[0] || '').trim();
   return first.length <= 60 ? first : first.slice(0, 60).replace(/\s+\S*$/, '') + '…';
 }
-// Les fiches enregistrées avant ce changement avaient trois cadres : on les réunit.
+// Les fiches enregistrées avec les anciennes versions restent lisibles.
 const textOf = r => r.text ?? [r.ing, r.steps, r.notes].filter(Boolean).join('\n\n');
+const catOf = r => CATS.includes(r.cat) ? r.cat : 'Autre';
+const newId = () => Date.now().toString(36);
 
 /* ---------- Réception d'un partage (tout est après le # : rien n'est envoyé sur internet) ---------- */
 function unjson(s) { try { return JSON.parse('"' + s + '"'); } catch (e) { return s; } }
-function readShare() {
-  if (location.hash.length < 2) return false;
+async function readShare() {
   const p = {};
   for (const part of location.hash.slice(1).split('&')) {
     const i = part.indexOf('=');
@@ -108,17 +100,19 @@ function readShare() {
     try { v = decodeURIComponent(v); } catch (e) {}
     p[part.slice(0, i)] = v;
   }
-  if (!('t' in p || 'l' in p || 'p' in p)) return false;
-  const text = unjson(p.t || '');
-  const b64 = (p.p || '').replace(/ /g, '+').replace(/\s/g, '');
-  openDraft(text, p.l || '', /^[A-Za-z0-9+\/]+=*$/.test(b64) && b64.length > 100 ? 'data:image/jpeg;base64,' + b64 : '');
+  if (!('t' in p || 'l' in p || 'p' in p)) return;
   history.replaceState(null, '', location.pathname + location.search);
-  return true;
-}
-function openDraft(text, link, photo) {
-  const t = tidy(text);
-  draft = {id: '', title: titleOf(t), cat: 'À trier', time: '', text: t, link: link || '', photo: photo || ''};
-  view = 'edit';
+  const text = tidy(unjson(p.t || ''));
+  const b64 = (p.p || '').replace(/\s/g, '+');
+  const photo = /^[A-Za-z0-9+\/]+=*$/.test(b64) && b64.length > 100 ? 'data:image/jpeg;base64,' + b64 : '';
+  // La recette est enregistrée tout de suite : elle ne peut pas se perdre.
+  let r = data.recipes.find(x => x.text === text && x.link === (p.l || ''));
+  if (!r) {
+    r = {id: newId(), title: titleOf(text) || 'Recette sans nom', cat: 'Autre', text, link: p.l || '', photo};
+    data.recipes.unshift(r);
+    await save();
+  }
+  current = r.id; view = 'pick';
 }
 function shrink(file) {
   return new Promise((ok, ko) => {
@@ -134,140 +128,89 @@ function shrink(file) {
   });
 }
 
-/* ---------- Écrans ---------- */
-const TABS = [['list','📚','Recettes'],['add','➕','Ajouter'],['plan','📅','Semaine'],['shop','🛒','Courses'],['help','⚙️','Partage']];
+/* ---------- Pages ---------- */
+const found = () => data.recipes.filter(r => (tab === 'Tout' || catOf(r) === tab) &&
+  (r.title + ' ' + textOf(r)).toLowerCase().includes(query.toLowerCase()));
+const entries = () => found().map(r => `<button class="entry" data-open="${esc(r.id)}">${r.photo ? `<img src="${esc(r.photo)}" alt="">` : ''}<span>${esc(r.title)}</span></button>`).join('')
+  || '<p class="mut">Pas encore de recette sur cette page.</p>';
+
 function render() {
-  $('nav').innerHTML = TABS.map(t => `<button data-go="${t[0]}" class="${view === t[0] ? 'on' : ''}"><b>${t[1]}</b>${t[2]}</button>`).join('');
-  ({list: vList, add: vAdd, edit: vEdit, show: vShow, plan: vPlan, shop: vShop, help: vHelp})[view]();
-}
-const tile = r => `<button class="tile" data-open="${esc(r.id)}">${r.photo ? `<img src="${esc(r.photo)}" alt="">` : '<div class="ph">🍽️</div>'}<div class="t">${esc(r.title)}</div></button>`;
-function found() {
-  const q = query.toLowerCase();
-  return data.recipes.filter(r => (!cat || r.cat === cat) && (!q || (r.title + ' ' + textOf(r)).toLowerCase().includes(q)));
-}
-function grid() {
-  const l = found();
-  return l.length ? l.map(tile).join('') : `<p class="mut">${data.recipes.length ? 'Aucune recette ici.' : 'Pas encore de recette. Partage une vidéo ou touche « Ajouter ».'}</p>`;
-}
-function vList() {
-  const used = CATS.filter(c => data.recipes.some(r => r.cat === c));
-  $('app').innerHTML = `<input id="q" type="search" placeholder="Chercher un plat ou un ingrédient" value="${esc(query)}">
-  <div class="row">${['', ...used].map(c => `<button class="btn ${cat === c ? 'p' : ''}" data-cat="${esc(c)}">${c ? esc(c) + ' (' + data.recipes.filter(r => r.cat === c).length + ')' : 'Tout'}</button>`).join('')}</div>
-  <div class="grid" id="grid">${grid()}</div>`;
-  $('q').oninput = e => { query = e.target.value; $('grid').innerHTML = grid(); };
-}
-function vAdd() {
-  $('app').innerHTML = `<div class="card"><label for="paste">Colle le texte de la recette</label><textarea id="paste"></textarea>
-  <label for="plink">Lien de la vidéo (facultatif)</label><input id="plink" type="url">
-  <div class="row"><button class="btn p" data-act="parse">Préparer la fiche</button></div></div>`;
-}
-function vEdit() {
-  const d = draft;
-  $('app').innerHTML = `<div class="card">
-  ${d.photo ? `<img class="hero" src="${esc(d.photo)}" alt="">` : ''}
-  <label for="f-photo">Photo</label><input id="f-photo" type="file" accept="image/*">
-  <label for="f-title">Nom du plat</label><input id="f-title" value="${esc(d.title)}">
-  <label for="f-cat">Dossier</label><select id="f-cat">${CATS.map(c => `<option ${c === d.cat ? 'selected' : ''}>${c}</option>`).join('')}</select>
-  <label for="f-time">Temps de préparation (facultatif)</label><input id="f-time" value="${esc(d.time)}">
-  <label for="f-text">Recette</label><textarea id="f-text" style="min-height:320px">${esc(d.text)}</textarea>
-  <label for="f-link">Lien</label><input id="f-link" value="${esc(d.link)}">
-  <div class="row"><button class="btn p" data-act="save">Enregistrer</button><button class="btn" data-act="cancel">Annuler</button></div></div>`;
-  $('app').oninput = e => { const k = e.target.id.slice(2); if (k in draft && k !== 'photo') draft[k] = e.target.value; };
-  $('f-cat').onchange = e => draft.cat = e.target.value;
-  $('f-photo').onchange = async e => {
-    if (!e.target.files[0]) return;
-    try { draft.photo = await shrink(e.target.files[0]); vEdit(); } catch (x) { alert("Cette image n'a pas pu être lue."); }
-  };
-}
-function vShow() {
+  $('tabs').innerHTML = ['Tout', ...CATS].map(c => `<button data-tab="${c}" class="${tab === c ? 'on' : ''}">${c}</button>`).join('');
   const r = data.recipes.find(x => x.id === current);
-  if (!r) { view = 'list'; return render(); }
-  const safe = /^https:\/\//i.test(r.link);
-  $('app').innerHTML = `${r.photo ? `<img class="hero" src="${esc(r.photo)}" alt="">` : ''}
-  <h2>${esc(r.title)}</h2><p class="mut">${esc(r.cat)}${r.time ? ' · ' + esc(r.time) : ''}</p>
-  ${safe ? `<p><a href="${esc(r.link)}" target="_blank" rel="noopener">▶️ Revoir la vidéo</a></p>` : ''}
-  <div class="card"><p style="white-space:pre-wrap;margin:0">${esc(textOf(r))}</p></div>
-  <div class="row"><button class="btn" data-act="edit">✏️ Modifier</button><button class="btn" data-act="del">🗑️ Supprimer</button></div>`;
+  if ((view === 'show' || view === 'pick') && !r) view = 'list';
+  if (view === 'list') {
+    $('app').innerHTML = `<input id="q" type="search" placeholder="Chercher une recette" value="${esc(query)}">
+    <div id="list">${entries()}</div>
+    <div class="row"><button class="btn" data-act="new">✏️ Écrire une recette</button></div>
+    <details><summary>Sauvegarder mon livre</summary>
+    <div class="row"><button class="btn" data-act="export">Télécharger la sauvegarde</button></div>
+    <label for="imp">Restaurer une sauvegarde</label><input id="imp" type="file" accept=".json,application/json"></details>`;
+    $('q').oninput = e => { query = e.target.value; $('list').innerHTML = entries(); };
+    $('imp').onchange = restore;
+  } else if (view === 'pick') {
+    $('app').innerHTML = `<h2>Dans quel onglet la ranger ?</h2><p class="mut">${esc(r.title)}</p>
+    <div class="pick">${CATS.map(c => `<button class="btn" data-pick="${c}">${c}</button>`).join('')}</div>`;
+  } else if (view === 'show') {
+    $('app').innerHTML = `<h2>${esc(r.title)}</h2>
+    ${r.photo ? `<img class="photo" src="${esc(r.photo)}" alt="">` : ''}
+    <div class="text">${esc(textOf(r))}</div>
+    ${/^https:\/\//i.test(r.link) ? `<p><a href="${esc(r.link)}" target="_blank" rel="noopener">▶️ Revoir la vidéo</a></p>` : ''}
+    <div class="row"><button class="btn" data-act="back">↩ Retour</button><button class="btn" data-act="edit">✏️ Modifier</button><button class="btn" data-act="del">🗑️ Supprimer</button></div>`;
+  } else {
+    const d = draft;
+    $('app').innerHTML = `<label for="f-title">Titre</label><input id="f-title" value="${esc(d.title)}">
+    <label for="f-cat">Onglet</label><select id="f-cat">${CATS.map(c => `<option ${c === d.cat ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    <label for="f-text">Recette</label><textarea id="f-text">${esc(d.text)}</textarea>
+    <label for="f-photo">Photo (facultatif)</label>${d.photo ? `<img class="photo" src="${esc(d.photo)}" alt="">` : ''}<input id="f-photo" type="file" accept="image/*">
+    <div class="row"><button class="btn p" data-act="save">Enregistrer</button><button class="btn" data-act="cancel">Annuler</button></div>`;
+    $('f-title').oninput = e => d.title = e.target.value;
+    $('f-text').oninput = e => d.text = e.target.value;
+    $('f-cat').onchange = e => d.cat = e.target.value;
+    $('f-photo').onchange = async e => {
+      if (!e.target.files[0]) return;
+      try { d.photo = await shrink(e.target.files[0]); render(); } catch (x) { alert("Cette image n'a pas pu être lue."); }
+    };
+  }
 }
-function vPlan() {
-  const opts = sel => '<option value="">—</option>' + data.recipes.map(r => `<option value="${esc(r.id)}" ${r.id === sel ? 'selected' : ''}>${esc(r.title)}</option>`).join('');
-  $('app').innerHTML = DAYS.map((d, i) => `<label for="d${i}">${d}</label><select id="d${i}" data-day="${i}">${opts(data.plan[i])}</select>`).join('') +
-    `<div class="row"><button class="btn" data-act="weekclear">Vider</button></div>`;
-  document.querySelectorAll('[data-day]').forEach(s => s.onchange = () => { data.plan[s.dataset.day] = s.value; save(); });
-}
-function vShop() {
-  $('app').innerHTML = `<div class="row" style="flex-wrap:nowrap"><input id="item" placeholder="Ajouter un article"><button class="btn p" data-act="item">Ajouter</button></div>
-  <div class="card"><ul class="chk">${data.shop.map((s, i) => `<li><label><input type="checkbox" data-shop="${i}" ${s.done ? 'checked' : ''}><span>${esc(s.text)}${s.from ? ` <small class="mut">(${esc(s.from)})</small>` : ''}</span></label></li>`).join('') || '<li class="mut">La liste est vide.</li>'}</ul></div>
-  <div class="row"><button class="btn" data-act="cleandone">Retirer les articles cochés</button></div>`;
-  document.querySelectorAll('[data-shop]').forEach(c => c.onchange = () => { data.shop[c.dataset.shop].done = c.checked; save(); });
-}
-function vHelp() {
-  const base = location.origin + location.pathname;
-  $('app').innerHTML = `<div class="card"><h2>Partager depuis TikTok (à faire une seule fois)</h2>
-  <p>Dans l'appli <b>Raccourcis</b>, crée « Ma recette » et active <b>Afficher dans la feuille de partage</b> (ⓘ). Actions, dans l'ordre :</p>
-  <ol>
-   <li><b>Obtenir les URL</b> de « Entrée de raccourci ».</li>
-   <li><b>Obtenir le contenu de l'URL</b>.</li>
-   <li><b>Définir le nom</b> de ce contenu sur <code>page.txt</code>.</li>
-   <li><b>Correspondre au texte</b> dans « Élément renommé » :<br><code>(?&lt;="desc":")(?:\\.|[^"\\])*</code></li>
-   <li><b>Obtenir l'élément de la liste</b> : premier élément.</li>
-   <li><b>Encodage d'URL</b> (Encoder) de cet élément.</li>
-   <li><b>Texte</b> : <code>${esc(base)}#t=</code> suivi de la variable « Texte d'URL encodée ».</li>
-   <li><b>Ouvrir les URL</b> : ce Texte.</li>
-  </ol>
-  <p class="mut">Garde l'appli dans <b>Safari</b> (ajoute-la en favori, pas sur l'écran d'accueil). Safari peut effacer les données d'un site non visité pendant plusieurs jours : fais des sauvegardes.</p></div>
-  <div class="card"><h2>Sauvegarde</h2>
-  <div class="row"><button class="btn p" data-act="export">Télécharger ma sauvegarde</button></div>
-  <label for="imp">Restaurer une sauvegarde</label><input id="imp" type="file" accept=".json,application/json"></div>`;
-  $('imp').onchange = async e => {
-    try {
-      const d = JSON.parse(await e.target.files[0].text());
-      if (!Array.isArray(d.recipes)) throw 0;
-      if (!confirm(`Remplacer tes ${data.recipes.length} recettes par les ${d.recipes.length} de la sauvegarde ?`)) return;
-      data = {recipes: d.recipes, plan: d.plan || {}, shop: d.shop || []};
-      await save(); view = 'list'; render();
-    } catch (x) { alert("Ce fichier n'est pas une sauvegarde de Ma Marmite."); }
-  };
+async function restore(e) {
+  try {
+    const d = JSON.parse(await e.target.files[0].text());
+    if (!Array.isArray(d.recipes)) throw 0;
+    if (!confirm(`Remplacer tes ${data.recipes.length} recettes par les ${d.recipes.length} de la sauvegarde ?`)) return;
+    data = d; await save(); render();
+  } catch (x) { alert("Ce fichier n'est pas une sauvegarde de ce livre."); }
 }
 
-/* ---------- Actions ---------- */
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.go) { view = d.go; return render(); }
-  if (d.open) { current = d.open; view = 'show'; scrollTo(0, 0); return render(); }
-  if ('cat' in d) { cat = d.cat; return render(); }
   const r = data.recipes.find(x => x.id === current);
-  switch (d.act) {
-    case 'parse': if (!$('paste').value.trim() && !$('plink').value.trim()) return;
-      openDraft($('paste').value, $('plink').value.trim(), ''); break;
-    case 'save': {
-      const rec = {...draft};
-      rec.title = rec.title.trim() || 'Recette sans nom';
-      if (rec.id) data.recipes[data.recipes.findIndex(x => x.id === rec.id)] = rec;
-      else { rec.id = Date.now().toString(36); data.recipes.unshift(rec); }
-      await save(); current = rec.id; view = 'show'; break;
-    }
-    case 'cancel': view = draft.id ? 'show' : 'list'; break;
-    case 'edit': draft = {...r, text: textOf(r)}; view = 'edit'; break;
-    case 'del': if (!confirm('Supprimer « ' + r.title + ' » ?')) return;
-      data.recipes = data.recipes.filter(x => x !== r); await save(); view = 'list'; break;
-    case 'weekclear': data.plan = {}; await save(); break;
-    case 'item': { const t = $('item').value.trim(); if (!t) return; data.shop.push({text: t, done: false}); await save(); break; }
-    case 'cleandone': data.shop = data.shop.filter(s => !s.done); await save(); break;
-    case 'export': {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'}));
-      a.download = 'ma-marmite-sauvegarde.json'; a.click(); return;
-    }
-    default: return;
-  }
+  if (d.tab) { tab = d.tab; view = 'list'; }
+  else if (d.open) { current = d.open; view = 'show'; }
+  else if (d.pick) { r.cat = d.pick; await save(); tab = d.pick; view = 'show'; }
+  else if (d.act === 'back') view = 'list';
+  else if (d.act === 'new') { draft = {id: '', title: '', cat: tab === 'Tout' ? 'Plat' : tab, text: '', link: '', photo: ''}; view = 'edit'; }
+  else if (d.act === 'edit') { draft = {...r, cat: catOf(r), text: textOf(r)}; view = 'edit'; }
+  else if (d.act === 'cancel') view = draft.id ? 'show' : 'list';
+  else if (d.act === 'save') {
+    const rec = {...draft, title: draft.title.trim() || 'Recette sans nom'};
+    if (rec.id) data.recipes[data.recipes.findIndex(x => x.id === rec.id)] = rec;
+    else { rec.id = newId(); data.recipes.unshift(rec); }
+    await save(); current = rec.id; tab = rec.cat; view = 'show';
+  } else if (d.act === 'del') {
+    if (!confirm('Supprimer « ' + r.title + ' » ?')) return;
+    data.recipes = data.recipes.filter(x => x !== r); await save(); view = 'list';
+  } else if (d.act === 'export') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'}));
+    a.download = 'mon-livre-de-recettes.json'; a.click(); return;
+  } else return;
   scrollTo(0, 0); render();
 });
 
-addEventListener('hashchange', () => { if (readShare()) render(); });
-load().then(d => { if (d) data = d; readShare(); render(); })
-  .catch(() => { $('app').textContent = "Impossible d'ouvrir le stockage. Vérifie que tu n'es pas en navigation privée."; });
+addEventListener('hashchange', async () => { await readShare(); render(); });
+load().then(async d => { if (d) data = d; await readShare(); render(); })
+  .catch(() => { $('app').textContent = "Impossible d'ouvrir le livre. Vérifie que tu n'es pas en navigation privée."; });
 </script>
 </body>
 </html>
