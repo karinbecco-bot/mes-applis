@@ -122,12 +122,20 @@ const newId = () => Date.now().toString(36);
 function unjson(s) { try { return JSON.parse('"' + s + '"'); } catch (e) { return s; } }
 async function readShare() {
   const p = {};
-  for (const part of location.hash.slice(1).split('&')) {
+  // « &l= » est placé en dernier : tout ce qui suit est le lien, même s'il contient des « & ».
+  let hash = location.hash.slice(1), rawLink = '';
+  const at = hash.indexOf('&l=');
+  if (at >= 0) { rawLink = hash.slice(at + 3); hash = hash.slice(0, at); }
+  for (const part of hash.split('&')) {
     const i = part.indexOf('=');
     if (i < 0) continue;
     let v = part.slice(i + 1);
     try { v = decodeURIComponent(v); } catch (e) {}
     p[part.slice(0, i)] = v;
+  }
+  if (rawLink) {
+    if (!/^https?:/i.test(rawLink)) { try { rawLink = decodeURIComponent(rawLink); } catch (e) {} }
+    p.l = rawLink.trim().split(/\s/)[0];
   }
   if (!('t' in p || 'l' in p || 'p' in p)) return;
   history.replaceState(null, '', location.pathname + location.search);
@@ -135,7 +143,8 @@ async function readShare() {
   const b64 = (p.p || '').replace(/\s/g, '+');
   const photo = /^[A-Za-z0-9+\/]+=*$/.test(b64) && b64.length > 100 ? 'data:image/jpeg;base64,' + b64 : '';
   // La recette est enregistrée tout de suite : elle ne peut pas se perdre.
-  let r = data.recipes.find(x => x.text === text && x.link === (p.l || ''));
+  let r = data.recipes.find(x => x.text === text);
+  if (r && p.l && !r.link) { r.link = p.l; r.u = Date.now(); await save(); }
   if (!r) {
     r = {id: newId(), title: titleOf(text) || 'Recette sans nom', cat: 'Autre', text, link: p.l || '', photo, u: Date.now()};
     data.recipes.unshift(r);
