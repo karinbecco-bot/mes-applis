@@ -92,8 +92,13 @@ function parseText(text) {
     .replace(/\s*([•▪◦●✅🔸🔹👉])\s*/gu, '\n$1 ')
     .replace(/\s+[-–]\s+(?=\d)/g, '\n')
     .replace(/(ingr[ée]dients?\s*:|pr[ée]paration\s*:|[ée]tapes\s*:)/gi, '\n$1\n');
+  // Recette écrite d'un seul bloc : on repère « La recette 👇 » puis on coupe phrase par phrase.
+  const spread = clean
+    .replace(/(?:la )?recette\s*(?:👇|⬇️?|⤵️?)\p{Emoji_Modifier}?/giu, '\nPréparation :\n')
+    .split('\n').flatMap(l => l.length < 160 ? [l] : l
+      .split(/(?<=[.!?…)✨])\s+(?=[A-ZÀ-Ý])|\s+(?=-\s)|\s+(?=(?:Ici|Enfourne|Ajoute|Mélange|Verse|Coupe|Préchauffe|Sers)(?![a-zà-ÿ]))|(?<=\p{Extended_Pictographic})\s+(?=[A-ZÀ-Ý])/u));
   let mode = '';
-  for (let l of lines(clean)) {
+  for (let l of lines(spread.join('\n'))) {
     const bare = l.replace(/^[^0-9a-zà-ÿ½¼¾]+/i, '').trim();
     if (!bare) continue;
     if (RE_ING.test(bare)) { mode = 'ing'; continue; }
@@ -101,7 +106,7 @@ function parseText(text) {
     const numbered = /^\d+\s*[.)]\s+/.test(bare);
     if (RE_VERB.test(bare) || (numbered && mode !== 'ing')) out.steps.push(bare.replace(/^\d+\s*[.)]\s+/, ''));
     else if (mode === 'steps') out.steps.push(bare);
-    else if (mode === 'ing' || RE_QTY.test(bare)) out.ing.push(bare);
+    else if (mode === 'ing' || (RE_QTY.test(bare) && bare.length < (/^\d|^[½¼¾]/.test(bare) ? 90 : 45) && bare !== bare.toUpperCase())) out.ing.push(bare);
     else if (!out.title) out.title = bare.slice(0, 70);
     else out.notes.push(bare);
   }
