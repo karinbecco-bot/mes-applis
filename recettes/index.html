@@ -124,7 +124,7 @@ async function readShare() {
   const p = {};
   // « &l= » est placé en dernier : tout ce qui suit est le lien, même s'il contient des « & ».
   let hash = location.hash.slice(1), rawLink = '';
-  const at = hash.indexOf('&l=');
+  const at = hash.search(/&[l1]=/);   // « l » minuscule ou chiffre 1 : ils se ressemblent
   if (at >= 0) { rawLink = hash.slice(at + 3); hash = hash.slice(0, at); }
   for (const part of hash.split('&')) {
     const i = part.indexOf('=');
