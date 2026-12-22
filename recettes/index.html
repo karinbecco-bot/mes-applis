@@ -184,10 +184,12 @@ function render() {
     <div class="pick">${cats().map(c => `<button class="btn" data-pick="${esc(c)}">${esc(c)}</button>`).join('')}<button class="btn" data-act="pickaddtab">＋ Nouvel onglet</button></div>`;
   } else if (view === 'show') {
     $('app').innerHTML = `<h2>${esc(r.title)}</h2>
+    <label for="move">Rangée dans l'onglet</label><select id="move">${cats().map(c => `<option ${c === catOf(r) ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
     ${r.photo ? `<img class="photo" src="${esc(r.photo)}" alt="">` : ''}
-    <div class="text">${esc(textOf(r))}</div>
+    <div class="text" style="margin-top:14px">${esc(textOf(r))}</div>
     ${/^https:\/\//i.test(r.link) ? `<p><a href="${esc(r.link)}" target="_blank" rel="noopener">▶️ Revoir la vidéo</a></p>` : ''}
     <div class="row"><button class="btn" data-act="back">↩ Retour</button><button class="btn" data-act="edit">✏️ Modifier</button><button class="btn" data-act="del">🗑️ Supprimer</button></div>`;
+    $('move').onchange = async e => { r.cat = e.target.value; r.u = Date.now(); await save(); tab = r.cat; render(); };
   } else {
     const d = draft;
     $('app').innerHTML = `<label for="f-title">Titre</label><input id="f-title" value="${esc(d.title)}">
